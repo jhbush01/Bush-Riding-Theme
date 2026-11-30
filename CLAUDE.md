@@ -85,7 +85,12 @@ most of the work — text and icon as support. Show, don't tell.
   The collection page (`sections/alpine-catalogue.liquid`, Nov 2026, after
   the Aritzia page the owner chose as the reference): name + count, the
   categories as photo tiles (`snippets/alp-cat-tiles`), Size / Colour /
-  All filters buttons, then products on the first screen; the first card
+  All filters buttons, then products on the first screen as shop cards
+  (`snippets/alp-pcards` → `alp-pcard`, Sonny reference, Nov 2026 — also
+  the home product row): one card per colour, four across edge to edge
+  (2×2 on phones), 5:6 photo fading to a model shot on hover. The card
+  photo and hover photo are picked by media alt text — "Black" for the
+  colour's product shot, "Black, model" for its model shot; the first card
   plays the product's video if it has one; the Story block (photo + words)
   sits in the grid after the 8th product, or after the last while there
   are fewer. Nothing tall goes above the products. Type headings only

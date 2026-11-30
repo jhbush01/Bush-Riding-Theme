@@ -1,0 +1,149 @@
+{%- comment -%}
+  Shop card (Sonny reference, Nov 2026): the product photo, edge to edge
+  with its neighbours, fading to a photo of someone wearing it on hover
+  (desktop); name and price under it, left. Used by alp-pcards.
+
+  The photos come from the product's media and their alt text:
+    card photo  – the colour's variant photo, else a photo whose alt text
+                  names the colour, else the first photo — never one marked
+                  "model"
+    hover photo – a photo whose alt text has "model" and the colour (e.g.
+                  "Black, model"), else one with "model" and no other
+                  colour named; a one-colour product without one fades to
+                  its second photo
+
+  product     – required
+  colour      – the colour value this card is for (optional)
+  opt_pos     – that option's position (1–3)
+  all_colours – every colour value, lower case, joined with |
+  loading, sizes, video – as alp-card
+{%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign cname = ''
+  if colour != blank
+    assign cname = colour | append: ''
+    assign key = 'option' | append: opt_pos
+    assign of_colour = product.variants | where: key, cname
+    assign v = of_colour | where: 'available' | first
+    if v == blank
+      assign v = of_colour.first
+    endif
+  endif
+  assign ckey = cname | downcase
+  assign others = all_colours | split: '|'
+
+  assign photo = blank
+  if v.featured_media != blank
+    assign a = v.featured_media.alt | downcase
+    unless a contains 'model'
+      assign photo = v.featured_media
+    endunless
+  endif
+  if photo == blank and ckey != ''
+    for m in product.media
+      assign a = m.alt | downcase
+      if a contains 'model'
+        continue
+      endif
+      if a contains ckey
+        assign photo = m
+        break
+      endif
+    endfor
+  endif
+  if photo == blank
+    for m in product.media
+      assign a = m.alt | downcase
+      unless a contains 'model'
+        assign photo = m
+        break
+      endunless
+    endfor
+  endif
+  if photo == blank
+    assign photo = product.featured_media
+  endif
+
+  assign hover = blank
+  for m in product.media
+    assign a = m.alt | downcase
+    if a contains 'model'
+      if ckey == '' or a contains ckey
+        assign hover = m
+        break
+      endif
+    endif
+  endfor
+  if hover == blank
+    for m in product.media
+      assign a = m.alt | downcase
+      unless a contains 'model'
+        continue
+      endunless
+      assign names_other = false
+      for c in others
+        if c != ckey and c != '' and a contains c
+          assign names_other = true
+        endif
+      endfor
+      unless names_other
+        assign hover = m
+        break
+      endunless
+    endfor
+  endif
+  if hover == blank and ckey == '' and product.media.size > 1
+    assign hover = product.media[1]
+    if hover.id == photo.id
+      assign hover = product.media[0]
+    endif
+  endif
+  if hover.id == photo.id
+    assign hover = blank
+  endif
+
+  assign clip = blank
+  if video
+    for m in product.media
+      if m.media_type == 'video'
+        assign clip = m
+        break
+      endif
+    endfor
+  endif
+  if clip != blank
+    assign hover = blank
+  endif
+
+  assign url = product.url
+  assign name = product.title
+  if cname != ''
+    assign url = v.url
+    assign name = product.title | append: ' – ' | append: cname
+  endif
+  assign img_sizes = sizes | default: '(min-width: 750px) 25vw, 50vw'
+-%}
+<div class="alp-pcard" data-alp-card>
+  <a class="alp-pcard__media" href="{{ url }}" tabindex="-1" aria-hidden="true">
+    {%- if photo != blank -%}
+      {{ photo.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill', loading: loading | default: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+    {%- endif -%}
+    {%- if hover != blank -%}
+      {{ hover.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__hover', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+    {%- endif -%}
+    {%- if clip != blank -%}
+      {{ clip | video_tag: class: 'alp-fill alp-card__video', autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'metadata', image_size: '800x' }}
+    {%- endif -%}
+  </a>
+  {%- if clip != blank -%}
+    <button class="alp-card__pause" type="button" data-alp-card-pause aria-pressed="false" aria-label="Pause video">
+      <svg class="alp-card__pause-on" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>
+      <svg class="alp-card__pause-off" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1l8 5-8 5z"/></svg>
+    </button>
+  {%- endif -%}
+  <p class="alp-pcard__cap">
+    <a class="alp-pcard__name" href="{{ url }}">{{ name | escape }}</a>
+    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</span>
+  </p>
+</div>

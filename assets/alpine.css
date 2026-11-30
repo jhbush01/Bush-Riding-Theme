@@ -620,8 +620,36 @@ div.alp-scrim[hidden] { display: none; }
 .alp-card__pause-off, .alp-card__pause[aria-pressed='true'] .alp-card__pause-on { display: none; }
 .alp-card__pause[aria-pressed='true'] .alp-card__pause-off { display: block; }
 
+/* Shop cards (alp-pcard) — after the Sonny reference, Nov 2026: four
+   across with no gaps, edge to edge (two by two on phones); the photo 5:6,
+   fading to a model shot on hover (desktop); name and price left under it,
+   the same size, the price in regular weight. */
+.alp-pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.alp-pgrid--centre { display: flex; flex-wrap: wrap; justify-content: center; }
+.alp-pgrid--centre > .alp-pcard { flex: 0 0 25%; }
+.alp-pcard { position: relative; min-width: 0; }
+.alp-pcard__media { position: relative; display: block; aspect-ratio: 5 / 6; overflow: hidden; background: var(--alp-card); }
+.alp-pcard__media .alp-fill { object-fit: cover; }
+.alp-pcard__hover { opacity: 0; transition: opacity 0.45s ease; }
+@media (hover: hover) and (min-width: 750px) {
+  .alp-pcard:hover .alp-pcard__hover, .alp-pcard:focus-within .alp-pcard__hover { opacity: 1; }
+}
+.alp-pcard__cap { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 0; padding: 22px 6.5% 48px; text-align: left; }
+.alp-pcard__name { font: 600 16px/1.3 var(--alp-font-display); color: inherit; text-decoration: none; }
+.alp-pcard__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.alp-pcard__price { font: 400 16px/1.35 var(--alp-font-ui); }
+@media (max-width: 749px) {
+  .alp-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alp-pgrid--centre > .alp-pcard { flex-basis: 50%; }
+  .alp-pcard__cap { gap: 2px; padding: 12px 14px 28px; }
+  .alp-pcard__name { font-size: 14px; }
+  .alp-pcard__price { font-size: 14px; }
+}
+
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
+.alp-prow:has(> .alp-pgrid) { padding-left: 0; padding-right: 0; }
+.alp-prow:has(> .alp-pgrid) .alp-prow__head { padding: 0 clamp(16px, 5vw, 80px); }
 .alp-prow__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
 .alp-prow__title { margin: 0; font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--alp-font-display); }
 .alp-prow__all { font: 600 14px/1 var(--alp-font-display); text-decoration: underline; text-underline-offset: 4px; }
@@ -856,8 +884,9 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 
 /* Small cards, four across (two on phones), on the same margin as the name
    and tiles above. Headings and the story span the row. */
-.alp-cat__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 8px; padding: 4px 40px 64px; align-content: start; }
-.alp-cat__tiles .alp-card__cap { padding: 12px 2px 0; font-size: 14px; }
+.alp-cat__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px 0 64px; align-content: start; }
+.alp-cat__tiles > .alp-cat__group, .alp-cat__tiles > .alp-cat__empty { padding-left: 40px; padding-right: 40px; }
+.alp-cat__tiles > .alp-story { width: calc(100% - 80px); margin: 40px auto 64px; }
 
 /* The story (alp-cat-intro): the page's editorial card — a large photo with
    a few sentences beside it — set in the grid among the products. */
@@ -891,8 +920,9 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   .alp-plp__tilename { font-size: 12px; }
   .alp-plp__tools { padding: 18px 18px 12px; overflow-x: auto; scrollbar-width: none; }
   .alp-plp__tools::-webkit-scrollbar { display: none; }
-  .alp-cat__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 8px; padding: 2px 18px 48px; }
-  .alp-cat__tiles .alp-card__cap { padding: 10px 2px 0; font-size: 13px; }
+  .alp-cat__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 2px 0 48px; }
+  .alp-cat__tiles > .alp-cat__group, .alp-cat__tiles > .alp-cat__empty { padding-left: 18px; padding-right: 18px; }
+  .alp-cat__tiles > .alp-story { width: calc(100% - 36px); margin: 16px auto 40px; }
   .alp-story { grid-template-columns: minmax(0, 1fr); margin: 8px 0; }
   .alp-story__text { padding: 22px 2px 4px; gap: 12px; }
   .alp-story__body { font-size: 15px; }

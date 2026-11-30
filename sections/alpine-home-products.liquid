@@ -1,10 +1,11 @@
 {%- comment -%}
-  Home product row — the products sitting straight on the page: no card
-  ground, no frame, name and price left underneath, the second photo on
-  hover (desktop). Three or four across on desktop, two on phones. Only real
-  products; coming-soon categories live on their own pages.
+  Home product row — shop cards after the Sonny reference (Nov 2026,
+  snippets/alp-pcard): four across edge to edge on desktop, two by two on
+  phones, each colour its own card, the photo fading to a model shot on
+  hover. Fewer than four sit centred. Only real products; coming-soon
+  categories live on their own pages.
 
-  One product: a feature instead of a row — the photo (sized to fit the
+  One card (one product in one colour): a feature instead of a row — the photo (sized to fit the
   screen) with the name, price, colours, the product's statement and two
   buttons beside it on desktop, under it on phones. Shop now opens the
   product page (size, then Buy now); Explore more opens the collection.
@@ -12,10 +13,22 @@
 {%- liquid
   assign source = section.settings.collection | default: collections.all
   assign limit = section.settings.limit
-  assign n = source.products.size | at_most: limit
-  assign cols = n | at_most: 4 | at_least: 2
+  assign cards = 0
+  for p in source.products limit: limit
+    assign pc = 1
+    for o in p.options_with_values
+      assign oname = o.name | downcase
+      if oname contains 'colour' or oname contains 'color'
+        if o.values.size > 1
+          assign pc = o.values.size
+        endif
+        break
+      endif
+    endfor
+    assign cards = cards | plus: pc
+  endfor
 -%}
-{%- if n == 1 -%}
+{%- if cards == 1 -%}
   {%- liquid
     assign p = source.products.first
     assign photo = p.featured_media.preview_image
@@ -70,16 +83,16 @@
     </div>
   </section>
 {%- else -%}
-<section class="alp alp-prow" style="--cols: {{ cols }}">
+<section class="alp alp-prow">
   {%- if section.settings.heading != blank -%}
     <div class="alp-prow__head">
       <h2 class="alp-prow__title">{{ section.settings.heading | escape }}</h2>
       <a class="alp-prow__all" href="{{ source.url | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
     </div>
   {%- endif -%}
-  <div class="alp-prow__grid">
+  <div class="alp-pgrid alp-pgrid--centre">
     {%- for p in source.products limit: limit -%}
-      {%- render 'alp-card', product: p, look: 'bare', dots: section.settings.dots, sizes: '(min-width: 750px) 30vw, 50vw' -%}
+      {%- render 'alp-pcards', product: p, sizes: '(min-width: 750px) 25vw, 50vw' -%}
     {%- else -%}
       <p class="alp-prow__empty">Products show here once they're published to the Online Store.</p>
     {%- endfor -%}
@@ -93,8 +106,8 @@
   "tag": "div",
   "settings": [
     { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty for every product." },
-    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 8, "step": 1, "default": 3 },
-    { "type": "checkbox", "id": "dots", "label": "Show colour dots", "default": false },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 8, "step": 1, "default": 3, "info": "Each colour of a product shows as its own card." },
+    { "type": "checkbox", "id": "dots", "label": "Show colour dots (unused)", "default": false, "info": "Cards show one colour each now." },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Optional — the row works without one." },
     { "type": "text", "id": "link_label", "label": "Link beside the heading", "default": "Shop all" },
     { "type": "header", "content": "With one product" },

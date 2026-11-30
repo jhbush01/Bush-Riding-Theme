@@ -9,13 +9,14 @@
   2. Tools: the most-used filters as buttons straight away (Size, Colour),
      then All filters; Sort by at the right from the Theme settings
      threshold up. This row pins under the header once scrolled to.
-  3. Products straight after, on the first screen: bare cards, four across
-     on desktop, two on phones. The first card plays the product's video
-     when it has one (alp-card, video: true).
+  3. Products straight after, on the first screen: shop cards after the
+     Sonny reference (alp-pcards / alp-pcard) — one per colour, four across
+     edge to edge on desktop, two on phones, fading to a model shot on
+     hover. The first card plays the product's video when it has one.
   4. The story (an Intro block, or a collection's image and description):
      an editorial card in the grid after the second row on desktop / the
-     fourth on phones — the eighth product either way — or straight after
-     the products while there are fewer. Page one only.
+     fourth on phones — the eighth card either way — or straight after
+     the cards while there are fewer. Page one only.
 
   Type headings only appear when a page mixes two or more Types and no
   filter or sort is on; the tiles do that job otherwise.
@@ -298,7 +299,7 @@
       </div>
     </div>
   {%- else -%}
-  <div class="alp-cat__tiles">
+  <div class="alp-cat__tiles alp-pgrid">
     {%- liquid
       comment
         Type headings (Shorts, …) only where a page really mixes Types: two
@@ -334,7 +335,7 @@
         {%- for product in in_type -%}
           {%- assign i = i | plus: 1 -%}
           {%- if i <= 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
-          {%- render 'alp-card', product: product, loading: ld, look: 'bare', dots: true, sizes: card_sizes -%}
+          {%- render 'alp-pcards', product: product, loading: ld, sizes: card_sizes -%}
         {%- endfor -%}
       {%- endfor -%}
       {%- capture untyped -%}
@@ -346,25 +347,41 @@
         <h2 class="alp-cat__group"><span>More</span></h2>
         {%- for product in collection.products -%}
           {%- if product.type != blank -%}{%- continue -%}{%- endif -%}
-          {%- render 'alp-card', product: product, loading: 'lazy', look: 'bare', dots: true, sizes: card_sizes -%}
+          {%- render 'alp-pcards', product: product, loading: 'lazy', sizes: card_sizes -%}
         {%- endfor -%}
       {%- endif -%}
       {{ story }}
     {%- else -%}
+      {%- assign cards_so_far = 0 -%}
+      {%- assign story_done = false -%}
       {%- for product in collection.products -%}
-        {%- if forloop.index <= 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
-        {%- render 'alp-card', product: product, loading: ld, look: 'bare', dots: true, sizes: card_sizes, video: forloop.first -%}
+        {%- if cards_so_far < 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+        {%- render 'alp-pcards', product: product, loading: ld, sizes: card_sizes, video: forloop.first -%}
+        {%- liquid
+          assign pc = 1
+          for o in product.options_with_values
+            assign oname = o.name | downcase
+            if oname contains 'colour' or oname contains 'color'
+              if o.values.size > 1
+                assign pc = o.values.size
+              endif
+              break
+            endif
+          endfor
+        -%}
+        {%- assign cards_so_far = cards_so_far | plus: pc -%}
         {%- comment -%}
-          The story: after the eighth product (row two of four across, row
+          The story: once eight cards are down (row two of four across, row
           four of two across), or after the last one when there are fewer.
+          Each colour is its own card, so a product can add several.
         {%- endcomment -%}
         {%- assign story_here = false -%}
-        {%- if forloop.index == 8 -%}
+        {%- if story_done == false and cards_so_far >= 8 -%}
           {%- assign story_here = true -%}
-        {%- elsif forloop.last and forloop.index < 8 -%}
+        {%- elsif story_done == false and forloop.last -%}
           {%- assign story_here = true -%}
         {%- endif -%}
-        {%- if story_here -%}{{ story }}{%- endif -%}
+        {%- if story_here -%}{{ story }}{%- assign story_done = true -%}{%- endif -%}
       {%- else -%}
         <p class="alp-cat__empty">Nothing here yet. {% if active > 0 %}<a href="{{ collection.url }}">Clear the filters</a>{% else %}<a href="{{ routes.all_products_collection_url }}">See everything</a>{% endif %}</p>
       {%- endfor -%}
