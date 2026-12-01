@@ -141,6 +141,16 @@ jobs:
               --data-urlencode "form_type=storefront_password" --data-urlencode "utf8=✓" \
               --data-urlencode "password=$PASSWORD" "https://$STORE/password"
           fi
+          # Is the storefront locked? The action logs in through /password whenever
+          # it's given a password and waits for the password box — on an open
+          # shop /password just redirects home, the box never comes, and the
+          # action times out before auditing (every run from 15 Nov 2026). So
+          # it only gets the password while the shop is actually locked.
+          final=$(curl -sL -o /dev/null -w '%{url_effective}' "https://$STORE/")
+          case "$final" in */password*) locked=true ;; *) locked=false ;; esac
+          echo "locked=$locked" >> "$GITHUB_OUTPUT"
+          if [ "$locked" = true ]; then lock_msg="- 🔒 the storefront is password-protected: the action logs in with \`SHOP_PASSWORD_OS2\`"; else lock_msg="- 🔓 the storefront is open (no password page): the action runs without the password"; fi
+          echo "$lock_msg" >> "$GITHUB_STEP_SUMMARY"
           handle=$(curl -sL -b "$jar" "https://$STORE/products.json?limit=1" \
             | python3 -c "import json,sys
           try:
@@ -151,14 +161,14 @@ jobs:
           echo "handle=$handle" >> "$GITHUB_OUTPUT"
           if [ -n "$handle" ]; then msg="- ✅ product page to test: \`/products/$handle\`"; else msg="- ❌ couldn't find a product through the storefront (is \`SHOP_PASSWORD_OS2\` the storefront password, and is a product published to the Online Store?)"; fi
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-          python3 -c "import json,sys;print(json.dumps({'body': sys.argv[1]}))" "$msg" > pr.json
+          python3 -c "import json,sys;print(json.dumps({'body': sys.argv[1] + chr(10) + sys.argv[2]}))" "$lock_msg" "$msg" > pr.json
           gh api "repos/$REPO/commits/$SHA/comments" --input pr.json --silent || true
       - name: Lighthouse
         id: shopify_lighthouse
         uses: shopify/lighthouse-ci-action@v1
         with:
           store: ${{ secrets.SHOP_STORE_OS2 }}
-          password: ${{ secrets.SHOP_PASSWORD_OS2 }}
+          password: ${{ steps.product.outputs.locked == 'true' && secrets.SHOP_PASSWORD_OS2 || '' }}
           access_token: ${{ secrets.SHOP_ACCESS_TOKEN }}
           collection_handle: all
           product_handle: ${{ steps.product.outputs.handle }}
@@ -416,12 +426,60 @@ jobs:
             lighthouse.report.json
           retention-days: 14
 
+  # Shopify's Theme Check, run through Shopify's own CLI. (shopify/theme-check-action@v2
+  # crashed on every run from Nov 2026 — "e.filter is not a function" — because
+  # the CLI's JSON became {valid, issues[]} and the action still expects a
+  # list; it failed before reporting anything.) Errors fail the check;
+  # warnings show as annotations and in the summary. The CLI version is
+  # pinned, and CI=true stops it upgrading itself mid-run.
   theme-check:
     name: Theme Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Shopify CLI
+        run: npm install --prefix "$RUNNER_TEMP/shopify-cli" --no-audit --no-fund @shopify/cli@5.0.2
       - name: Theme Check
-        uses: shopify/theme-check-action@v2
-        with:
-          token: ${{ github.token }}
+        env:
+          CI: "true"
+          SHOPIFY_CLI_NO_ANALYTICS: "1"
+        run: |
+          set +e
+          "$RUNNER_TEMP/shopify-cli/node_modules/.bin/shopify" theme check --path . --output json --fail-level error > theme-check.json
+          code=$?
+          set -e
+          node - theme-check.json "$code" <<'JS'
+          const fs = require('fs');
+          const [file, codeArg] = process.argv.slice(2);
+          const raw = fs.readFileSync(file, 'utf8').trim();
+          let data = null;
+          // The CLI writes one JSON object; read just that, ignoring anything after it.
+          for (let end = raw.lastIndexOf('}'); end > 0 && !data; end = raw.lastIndexOf('}', end - 1)) {
+            try { data = JSON.parse(raw.slice(raw.indexOf('{'), end + 1)); } catch (e) { /* keep looking */ }
+          }
+          const sum = [];
+          if (!data || !Array.isArray(data.issues)) {
+            sum.push('### Theme Check', '', '❌ Couldn\'t read the Theme Check output:', '', '```', raw.slice(0, 2000), '```');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sum.join('\n') + '\n');
+            process.exit(1);
+          }
+          const root = process.env.GITHUB_WORKSPACE + '/';
+          const esc = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+          const errors = data.issues.filter((i) => i.severity === 'error');
+          const warnings = data.issues.filter((i) => i.severity !== 'error');
+          for (const i of data.issues) {
+            const f = String(i.filePath || '').replace(root, '');
+            const level = i.severity === 'error' ? 'error' : 'warning';
+            console.log(`::${level} file=${f},line=${(i.startRow || 0) + 1},title=${i.check}::${esc(i.message)}`);
+          }
+          sum.push('### Theme Check', '', `${errors.length ? '❌' : '✅'} ${errors.length} error(s), ${warnings.length} warning(s) — errors fail the check, warnings don't.`, '');
+          if (data.issues.length) {
+            sum.push('| | File | Check | Message |', '| --- | --- | --- | --- |');
+            for (const i of [...errors, ...warnings]) {
+              const f = String(i.filePath || '').replace(root, '');
+              sum.push(`| ${i.severity === 'error' ? '❌' : '⚠️'} | \`${f}:${(i.startRow || 0) + 1}\` | ${i.check} | ${String(i.message).replace(/\|/g, '\\|')} |`);
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sum.join('\n') + '\n');
+          if (errors.length || data.valid === false || codeArg !== '0') process.exit(1);
+          JS
