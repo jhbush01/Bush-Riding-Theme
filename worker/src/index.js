@@ -40,7 +40,7 @@ async function ensureSubmissionsSchema(env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -61,6 +61,7 @@ export default {
         return subscribeEndpoint(request, env, cors);
       }
       if (url.pathname === "/geo" && request.method === "GET") return geo(request, cors);
+      if (url.pathname === "/weather" && request.method === "GET") return weather(url, ctx, cors);
       if (url.pathname === "/routes" && request.method === "GET") return routes(env, cors);
       if (url.pathname === "/events" && request.method === "GET") return eventsEndpoint(env, cors);
       if (url.pathname.startsWith("/file/") && request.method === "GET") return serveFile(url, env, cors);
@@ -423,6 +424,42 @@ function geo(request, cors) {
   return new Response(JSON.stringify(body), {
     headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", ...cors },
   });
+}
+
+// Current weather for the storefront header, fetched here rather than in the
+// browser: answers are cached at the edge for 15 minutes per ~11 km square,
+// Open-Meteo gets 4 seconds, and the page always gets a 200 — {t, code}, or
+// null when there's no answer — so a slow weather service never shows up as
+// a browser error on the store.
+async function weather(url, ctx, cors) {
+  const lat = Number(url.searchParams.get("lat"));
+  const lon = Number(url.searchParams.get("lon"));
+  const headers = { "Content-Type": "application/json", ...cors };
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return new Response("null", { headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const la = lat.toFixed(1), lo = lon.toFixed(1);
+  const key = new Request(`https://map-api.bushriding.cc/weather-cache?lat=${la}&lon=${lo}`);
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(await hit.text(), { headers: { ...headers, "Cache-Control": "public, max-age=600" } });
+  let body = "null";
+  try {
+    const r = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code&timezone=auto`,
+      { signal: AbortSignal.timeout(4000) }
+    );
+    const d = r.ok ? await r.json() : null;
+    const c = d && d.current;
+    if (c && Number.isFinite(c.temperature_2m) && Number.isFinite(c.weather_code)) {
+      body = JSON.stringify({ t: c.temperature_2m, code: c.weather_code });
+      const put = cache.put(key, new Response(body, { headers: { "Cache-Control": "public, max-age=900" } }));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+    }
+  } catch (e) {
+    // No weather; the header simply doesn't show it.
+  }
+  return new Response(body, { headers: { ...headers, "Cache-Control": body === "null" ? "no-store" : "public, max-age=600" } });
 }
 
 async function routes(env, cors) {

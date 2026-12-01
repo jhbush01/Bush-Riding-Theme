@@ -1481,12 +1481,19 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-about__row--flip .alp-about__img { order: 2; }
 .alp-about__head { margin: 0; font: 600 clamp(24px, 2vw, 34px)/1.1 var(--alp-font-display) !important; letter-spacing: 0.01em; text-transform: uppercase; }
 .alp-about__body { display: flex; flex-direction: column; gap: 14px; font: 17px/1.5 var(--alp-font-ui); }
-/* Poem: lines, blank lines and indents exactly as typed (pre-wrap). The
-   poem sits centred as a block, its lines aligned left inside it, so an
-   indent reads as an indent. */
-.alp-about__poem { align-self: center; margin: 0; max-width: 100%; white-space: pre-wrap; text-align: left; font: 17px/1.7 var(--alp-font-ui); }
+/* Poem: lines, blank lines and indents exactly as typed (pre-wrap), each
+   line centred — or, when the poem has indented lines, the lines sit left
+   inside the centred poem so an indent reads as an indent. */
+.alp-about__poem { align-self: center; margin: 0; max-width: 100%; white-space: pre-wrap; text-align: center; font: 17px/1.7 var(--alp-font-ui); }
+.alp-about__poem--indented { text-align: left; }
 .alp-about__body p { margin: 0; }
 .alp-about__close { margin-top: 6px; }
+/* A long story: left-set in a wider column (~70 characters a line) from the
+   top of the row, its photo staying in view beside it as it scrolls. */
+.alp-about__row--long { align-items: start; }
+.alp-about__row--long .alp-about__img { position: sticky; top: calc(var(--alp-hd) + 32px); }
+.alp-about__row--long .alp-about__text { width: min(84%, 620px); text-align: left; }
+.alp-about__row--long .alp-about__body { gap: 16px; line-height: 1.65; }
 @media (max-width: 749px) {
   .alp-about { padding: 28px 0 56px; }
   .alp-about__title { margin-bottom: 28px; font-size: 32px !important; }
@@ -1497,6 +1504,8 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   .alp-about__text { width: 100%; gap: 12px; }
   .alp-about__head { font-size: 24px !important; }
   .alp-about__body, .alp-about__poem { font-size: 16px; }
+  .alp-about__row--long .alp-about__img { position: relative; top: auto; }
+  .alp-about__row--long .alp-about__text { width: 100%; }
 }
 
 /* Contact — Nov 2026, full colour: olive panel beside the form on bone,

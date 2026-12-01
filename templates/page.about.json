@@ -11,26 +11,25 @@
   "sections": {
     "main": {
       "type": "alpine-about",
-      "settings": {
-        "title": "About"
-      },
       "blocks": {
         "row_welcome": {
           "type": "row",
           "settings": {
-            "image": "shopify://shop_images/IMG_0891.jpg",
-            "heading": "Welcome to the bush.",
-            "text": "<p>Bush Riding started with a simple thought: why does all the good gravel kit look like it's dressed for a race?</p><p>We don't ride for the podium. We ride for the detour, the creek crossing, the wrong turn that turns out right, and the café stop at the end of it.</p><p>So we made kit for that.</p>",
+            "image": "shopify://shop_images/Bush_Background.jpg",
+            "heading": "Welcome to the bush",
+            "poem": "A servo pie and a cold drink tastes like a five course meal out here.\n\nA waterfall, roaring and ice-cold, washes the dust from tired legs.\n\nA local pub, a stranger’s nod, a story swapped over a schooner.\n\nThe climbs teach us patience. The descent teaches trust.\n\nCharacter isn’t given. It’s earned, one hard kilometre at a time.",
+            "text": "",
             "closing": ""
           }
         },
         "row_kit": {
           "type": "row",
           "settings": {
-            "image": "shopify://shop_images/IMG_2419.jpg",
+            "image": "shopify://shop_images/IMG_3417.jpg",
             "heading": "",
-            "text": "<p>Technical gravel apparel, designed in Queensland and made in Victoria. Built for a full day out in heat, dust and the odd downpour, so we can ride longer and think about the ride, not what we're wearing.</p><p>Every piece is gender-neutral, and priced so more of us can ride in it.</p>",
-            "closing": ""
+            "poem": "",
+            "text": "<p>My name is Jarrod, the founder of Bush Riding.&nbsp;</p><p>My passion for bikes started as a kid. Riding my green mongoose BMX, building jumps with mates after school and on holidays was my first taste of real freedom.&nbsp;</p><p>As a teenager, crashing down a mountain on a blue trek hardtail, breaking and cutting myself up was what I called fun. I loved being amongst the trees and enjoying the silence of a summit after a gruelling climb.</p><p>Then came adulthood and naturally my Dad got me into road cycling. I fell in love with the speed and the lack of crashes (although I definitely still hit the deck every now and then...)</p><p>Of course, this pursuit of speed on the road led to purchasing my first aero lycra cycling kit.&nbsp;</p><p>Now, in the city, this feels great. The feeling of whipping along the riverside bikeways of Brisbane at 5am with mates gives me that same childish sense of freedom I had mucking around with mates as a kid.</p><p>But I still yearned for the quiet adventure that calls me from the Bush.</p><p>Now, I spend most weekends riding off the beaten track, adventuring outside the city and exploring the vast network of forest roads and gravel trails that our country has to offer.&nbsp;</p><p>However, I clearly remember the first country pub I walked into wearing lycra... the looks I got made me feel like I'd just walked in naked.&nbsp;</p><p>Cyclists are already frowned upon for their perceived nuisance to traffic and apparent obnoxious usage of bitumen. In my opinion, those beeping and endangering cyclists on the road are the ones who need to get out and do some exercise themselves, I digress...</p><p>I thought to myself, \"Lycra is not designed to look good out here. There has to be something that performs like traditional cycling kit but preserves my somewhat fashionable identity out here in the bush\".</p><p>To my surprise and after endless searches I found... nothing! Only road cycling brands calling their lycra skin suits \"Gravel Kit\" because they added some pockets and some earthy colourways. Someone needed to disrupt and innovate this space.&nbsp;</p><p>So here is where Bush Riding was born.&nbsp;</p><p>Most likely, you are here reading this because like me, you want to ride your bike in style.&nbsp;</p><p>You want cycling kit that is as aesthetic as it is functional.</p><p>So that is where we come in. We design and create cycling apparel that will is made for the detour.&nbsp;</p><p>Wearing Bush Riding, you will look as good on the bike as you do when you're off it.&nbsp;</p><p>If that isn't enough, all our pieces are designed on the Sunshine Coast and made in Melbourne.</p><p>So there you go, that's our story.&nbsp;</p><p>Now go treat yourself to some Bush gear, and use our Bush Map to find your next adventure!!</p>",
+            "closing": "Jarrod Hyslop - Bush Riding founder"
           }
         },
         "row_tracks": {
@@ -38,8 +37,9 @@
           "settings": {
             "image": "shopify://shop_images/IMG_2124.jpg",
             "heading": "",
-            "text": "<p>For two centuries drovers crossed this country in the saddle, and some of their old stock routes are the gravel we ride today. We swapped the horse for a steel frame and the swag for a bar bag. Same dirt, same horizons.</p><p>Whatever the pace, whatever the weather, there's always room for one more on the ride.</p>",
-            "closing": "Bush Riding. Made for the detour."
+            "poem": "",
+            "text": "",
+            "closing": "Made for the detour."
           }
         }
       },
@@ -47,7 +47,11 @@
         "row_welcome",
         "row_kit",
         "row_tracks"
-      ]
+      ],
+      "settings": {
+        "only_handle": "",
+        "title": "About"
+      }
     }
   },
   "order": [

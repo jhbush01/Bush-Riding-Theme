@@ -264,6 +264,41 @@ jobs:
                 });
             }
             if (fails.size) { console.log('\n#### Failing audits\n'); for (const l of fails) console.log(l); }
+            // Best Practices in detail: each console error, DevTools issue and
+            // third-party cookie, per page — the audits only say "some were logged".
+            const bp = new Map();
+            for (const f of lhrs) {
+              const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+              const page = (r.finalDisplayedUrl || r.finalUrl || r.requestedUrl || '').replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '/';
+              const A = r.audits || {};
+              const add = (kind, text) => {
+                const key = kind + ' ' + text;
+                if (!bp.has(key)) bp.set(key, { kind, text, pages: new Set() });
+                bp.get(key).pages.add(page);
+              };
+              const clean = (t) => String(t || '').replace(/\s+/g, ' ').replace(/[?&](token|v|sig|session)[^\s&)]*/g, '').slice(0, 220);
+              for (const i of ((A['errors-in-console'] || {}).details || {}).items || []) {
+                const src = (i.sourceLocation && i.sourceLocation.url) || i.url || '';
+                add('Console ' + (i.source || 'error'), clean(i.description) + (src ? ' — ' + clean(src) : ''));
+              }
+              for (const g of ((A['inspector-issues'] || {}).details || {}).items || []) {
+                const subs = (g.subItems && g.subItems.items) || [];
+                if (!subs.length) add('Issue', clean(g.issueType));
+                for (const x of subs) add('Issue: ' + clean(g.issueType), clean(x.url || x.blockedURL || (x.request && x.request.url) || JSON.stringify(x)));
+              }
+              for (const i of ((A['third-party-cookies'] || {}).details || {}).items || []) {
+                add('Third-party cookie', clean(i.name) + ' — ' + clean(i.url));
+              }
+              for (const i of ((A['deprecations'] || {}).details || {}).items || []) {
+                add('Deprecation', clean(i.value || i.description) + (i.source && i.source.url ? ' — ' + clean(i.source.url) : ''));
+              }
+            }
+            if (bp.size) {
+              console.log('\n#### Best Practices in detail\n');
+              console.log('| What | Detail | Pages |');
+              console.log('| --- | --- | --- |');
+              for (const x of bp.values()) console.log(`| ${x.kind} | \`${x.text.replace(/\|/g, '/').replace(/`/g, "'")}\` | ${[...x.pages].join(' ')} |`);
+            }
           }
           const ar = found.find((f) => /assertion-results/.test(f));
           if (ar) {
