@@ -39,8 +39,9 @@
       <h1 class="alp-contact__title">{{ s.heading | default: page.title | escape }}</h1>
       <div class="alp-contact__intro">{{ s.intro }}</div>
       <ul class="alp-contact__ways" role="list">
-        {%- if shop.email != blank -%}
-          <li><span>Email</span><a href="mailto:{{ shop.email }}">{{ shop.email }}</a></li>
+        {%- assign contact_email = settings.alp_contact_email | default: shop.email | strip -%}
+        {%- if contact_email != blank -%}
+          <li><span>Email</span><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
         {%- endif -%}
         {%- if settings.alp_instagram_url != blank -%}
           {%- assign ig_parts = settings.alp_instagram_url | split: '?' | first | split: '/' -%}

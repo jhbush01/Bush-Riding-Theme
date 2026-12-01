@@ -647,13 +647,16 @@ div.alp-scrim[hidden] { display: none; }
 .alp-pcard__slide.is-on { opacity: 1; }
 .alp-pcard__step {
   position: absolute; top: 50%; z-index: 1; display: grid; place-items: center;
-  width: 44px; height: 44px; margin-top: -22px; padding: 0;
-  background: none; border: 0; color: var(--alp-ink); cursor: pointer;
+  width: 38px; height: 38px; margin-top: -19px; padding: 0;
+  background: rgba(60, 60, 56, 0.42); border: 0; border-radius: 50%;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  color: #fff; cursor: pointer;
   opacity: 0; transition: opacity 0.2s ease;
 }
-.alp-pcard__step--prev { left: 8px; }
-.alp-pcard__step--next { right: 8px; }
-.alp-pcard__step:focus-visible { opacity: 1; outline: 2px solid var(--alp-ink); outline-offset: -4px; }
+.alp-pcard__step--prev { left: 12px; }
+.alp-pcard__step--next { right: 12px; }
+.alp-pcard__step:hover { background: rgba(60, 60, 56, 0.6); }
+.alp-pcard__step:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) and (min-width: 750px) {
   .alp-pcard--browse:hover .alp-pcard__step { opacity: 1; }
 }

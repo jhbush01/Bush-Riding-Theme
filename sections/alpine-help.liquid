@@ -15,8 +15,9 @@
         when 'contact'
           if pages['contact'] != blank
             assign href = pages['contact'].url
-          elsif shop.email != blank
-            assign href = 'mailto:' | append: shop.email
+          elsif settings.alp_contact_email != blank or shop.email != blank
+            assign contact_email = settings.alp_contact_email | default: shop.email | strip
+            assign href = 'mailto:' | append: contact_email
           endif
         when 'shipping'
           assign href = shop.shipping_policy.url

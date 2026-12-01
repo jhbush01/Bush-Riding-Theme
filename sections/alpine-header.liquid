@@ -2,7 +2,7 @@
   Bush Riding header — two deliberately different layouts (CLAUDE.md rule 6).
 
   Desktop and tablet: an 84px bone bar. Wordmark · Shop · Bush Map ·
-  Community, then local time and weather, Search, Cart (n). Since Dec 2026
+  Community · About, then local time and weather, Search, Cart (n). Since Dec 2026
   the nav links are plain links — no dropdowns (owner's call); only Search
   opens a panel under the bar (click, tap or hover). Community is the Rides
   page (Theme settings → Bush Riding → Rides page).
@@ -85,6 +85,9 @@
       <a class="alp-hd__link{% if here == 'shop' %} is-on{% endif %}" href="{{ shop_url }}"{% if here == 'shop' %} aria-current="page"{% endif %}>Shop</a>
       <a class="alp-hd__link{% if here == 'map' %} is-on{% endif %}" href="{{ map_url }}"{% if here == 'map' %} aria-current="page"{% endif %}>Bush Map</a>
       <a class="alp-hd__link{% if here == 'rides' %} is-on{% endif %}" href="{{ rides_url }}"{% if here == 'rides' %} aria-current="page"{% endif %}>Community</a>
+      {%- if about_url != blank -%}
+        <a class="alp-hd__link{% if here == 'about' %} is-on{% endif %}" href="{{ about_url }}"{% if here == 'about' %} aria-current="page"{% endif %}>About</a>
+      {%- endif -%}
     </nav>
 
     <span class="alp-hd__spacer"></span>

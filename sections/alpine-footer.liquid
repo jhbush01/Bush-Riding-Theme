@@ -55,7 +55,7 @@
                 <li><a href="{{ map_url }}">Bush Map™</a></li>
               {%- when 'contact' -%}
                 {%- if pages['contact'] != blank -%}<li><a href="{{ pages['contact'].url }}">Customer service</a></li>
-                {%- elsif shop.email != blank -%}<li><a href="mailto:{{ shop.email }}">Customer service</a></li>{%- endif -%}
+                {%- elsif settings.alp_contact_email != blank or shop.email != blank -%}<li><a href="mailto:{{ settings.alp_contact_email | default: shop.email | strip }}">Customer service</a></li>{%- endif -%}
                 {%- if settings.alp_instagram_url != blank -%}<li><a href="{{ settings.alp_instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>{%- endif -%}
                 {%- if settings.alp_strava_url != blank -%}<li><a href="{{ settings.alp_strava_url }}" target="_blank" rel="noopener">Strava</a></li>{%- endif -%}
               {%- when 'legal' -%}
