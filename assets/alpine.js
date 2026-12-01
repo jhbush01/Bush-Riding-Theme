@@ -847,25 +847,6 @@
     swipe = null;
   });
 
-  /* ── YouTube, played on a tap (snippets/alp-yt) ──
-     The cover is a link to the video; a tap swaps in YouTube's player from
-     its no-cookie domain, playing, in the same 16:9 box. */
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('[data-alp-yt] .alp-yt__play');
-    if (!a) return;
-    var box = a.parentNode, id = box.getAttribute('data-alp-yt');
-    if (!/^[\w-]{6,20}$/.test(id || '')) return; // not a YouTube id: let the link open YouTube
-    e.preventDefault();
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
-    f.title = box.getAttribute('data-title') || 'Video';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    f.className = 'alp-fill';
-    box.replaceChild(f, a);
-    f.focus();
-  });
-
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
      and looping. It only runs while it's on screen, never for visitors who

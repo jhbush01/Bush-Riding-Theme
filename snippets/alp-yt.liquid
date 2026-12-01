@@ -1,28 +1,13 @@
 {%- comment -%}
-  A YouTube video that costs the page nothing until it's played: a cover
-  (your image, or YouTube's own thumbnail) with a play button. A tap swaps
-  in YouTube's player from its no-cookie domain (alpine.js), so visitors who
-  don't play it never load YouTube's scripts or get its cookies. Without
-  script the cover is a link to the video on YouTube.
+  A YouTube video in YouTube's own player, so its play button starts it in
+  one click. From YouTube's no-cookie domain, loaded lazily (only as it
+  nears the screen).
 
   Accepts:
   - video: {Object} a video_url setting's value (YouTube)
-  - poster: {Object} image, optional
   - title: {String} the video's name, for screen readers
 {%- endcomment -%}
-{%- assign vid = video.id -%}
 {%- assign label = title | default: 'Video' -%}
-<div class="alp-yt" data-alp-yt="{{ vid | escape }}" data-title="{{ label | escape }}">
-  <a class="alp-yt__play" href="https://www.youtube.com/watch?v={{ vid | url_encode }}" target="_blank" rel="noopener" aria-label="Play video: {{ label | escape }}">
-    {%- if poster != blank -%}
-      {{ poster | image_url: width: 1920 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '750, 1100, 1500, 1920', sizes: '100vw', alt: '' }}
-    {%- else -%}
-      {%- comment -%} Not every video has the HD thumbnail; YouTube answers a missing one with a 120px grey stand-in, so step down to the one every video has. {%- endcomment -%}
-      {%- assign thumb = 'https://i.ytimg.com/vi/' | append: vid | append: '/maxresdefault.jpg' -%}
-      <img class="alp-fill" src="{{ thumb }}" alt="" loading="lazy" width="1280" height="720" onload="if(this.naturalWidth<=120)this.src=this.src.replace('maxresdefault','hqdefault')">
-    {%- endif -%}
-    <span class="alp-yt__btn" aria-hidden="true">
-      <svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-    </span>
-  </a>
+<div class="alp-yt">
+  <iframe class="alp-fill" src="https://www.youtube-nocookie.com/embed/{{ video.id | url_encode }}?rel=0&playsinline=1" title="{{ label | escape }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
