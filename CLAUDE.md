@@ -108,9 +108,11 @@ most of the work — text and icon as support. Show, don't tell.
   page — the header's Shop dropdown is it.
   Pages need no template choice: the default `page.json` carries the About,
   Rides, Bush Map and Contact layouts, each shown only for its page handle
-  (`about`, `rides`, `bush-map`, `contact`). About is the clean, simple
-  split (photo | story, statement, three photos) — a full-colour rebuild
-  was tried and rejected in Dec 2026; keep it simple. Contact (Nov 2026)
+  (`about`, `rides`, `bush-map`, `contact`). About (Dec 2026) follows the
+  Sonny "Our story" page: big centred title, then Row blocks — a square
+  photo beside centred words, swapping sides — every word editable in the
+  theme editor. A full-colour About was tried and rejected; keep it
+  simple. Contact (Nov 2026)
   is olive / bone / mist with Shopify's contact form, every word a setting. The blog template is the Rides layout too, so Rides
   works before a rides page exists.
   The product page (`sections/alpine-product.liquid`, Satisfy reference

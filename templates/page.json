@@ -13,11 +13,42 @@
       "type": "alpine-about",
       "settings": {
         "only_handle": "about",
-        "image": "shopify://shop_images/IMG_0891.jpg",
-        "photo_1": "shopify://shop_images/IMG_2419.jpg",
-        "photo_2": "shopify://shop_images/IMG_2124.jpg",
-        "photo_3": "shopify://shop_images/IMG_8186.jpg"
-      }
+        "title": "About"
+      },
+      "blocks": {
+        "row_welcome": {
+          "type": "row",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0891.jpg",
+            "heading": "Welcome to the bush.",
+            "text": "<p>Bush Riding started with a simple thought: why does all the good gravel kit look like it's dressed for a race?</p><p>We don't ride for the podium. We ride for the detour, the creek crossing, the wrong turn that turns out right, and the café stop at the end of it.</p><p>So we made kit for that.</p>",
+            "closing": ""
+          }
+        },
+        "row_kit": {
+          "type": "row",
+          "settings": {
+            "image": "shopify://shop_images/IMG_2419.jpg",
+            "heading": "",
+            "text": "<p>Technical gravel apparel, designed in Queensland and made in Victoria. Built for a full day out in heat, dust and the odd downpour, so we can ride longer and think about the ride, not what we're wearing.</p><p>Every piece is gender-neutral, and priced so more of us can ride in it.</p>",
+            "closing": ""
+          }
+        },
+        "row_tracks": {
+          "type": "row",
+          "settings": {
+            "image": "shopify://shop_images/IMG_2124.jpg",
+            "heading": "",
+            "text": "<p>For two centuries drovers crossed this country in the saddle, and some of their old stock routes are the gravel we ride today. We swapped the horse for a steel frame and the swag for a bar bag. Same dirt, same horizons.</p><p>Whatever the pace, whatever the weather, there's always room for one more on the ride.</p>",
+            "closing": "Bush Riding. Made for the detour."
+          }
+        }
+      },
+      "block_order": [
+        "row_welcome",
+        "row_kit",
+        "row_tracks"
+      ]
     },
     "rides": {
       "type": "alpine-rides",

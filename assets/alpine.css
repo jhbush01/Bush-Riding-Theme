@@ -647,13 +647,12 @@ div.alp-scrim[hidden] { display: none; }
 .alp-pcard__slide.is-on { opacity: 1; }
 .alp-pcard__step {
   position: absolute; top: 50%; z-index: 1; display: grid; place-items: center;
-  width: 36px; height: 36px; margin-top: -18px; padding: 0;
-  background: color-mix(in srgb, var(--alp-surface) 72%, transparent); border: 0; border-radius: 50%;
-  color: var(--alp-ink); cursor: pointer;
+  width: 44px; height: 44px; margin-top: -22px; padding: 0;
+  background: none; border: 0; color: var(--alp-ink); cursor: pointer;
   opacity: 0; transition: opacity 0.2s ease;
 }
-.alp-pcard__step--prev { left: 12px; }
-.alp-pcard__step--next { right: 12px; }
+.alp-pcard__step--prev { left: 8px; }
+.alp-pcard__step--next { right: 8px; }
 .alp-pcard__step:focus-visible { opacity: 1; outline: 2px solid var(--alp-ink); outline-offset: -4px; }
 @media (hover: hover) and (min-width: 750px) {
   .alp-pcard--browse:hover .alp-pcard__step { opacity: 1; }
@@ -1461,34 +1460,35 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 }
 
 /* ── About (D10 · M11) ───────────────────────────────────────────────────── */
-.alp-about__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 720px; }
-.alp-about__photo { position: relative; overflow: hidden; background: var(--alp-card); }
-.alp-about__text { display: flex; flex-direction: column; gap: 20px; padding: 72px 64px; }
-.alp-about__title { font-size: 40px; line-height: 1.1; }
-.alp-about__body { display: flex; flex-direction: column; gap: 20px; font: 17px/1.65 var(--alp-font-ui); }
+/* About (D10 / M11) — Dec 2026, after the Sonny "Our story" page: the
+   title centred and large, then rows of a square photo (28% of the page,
+   centred in its half) beside centred words in the other half, swapping
+   sides each row. Phones stack: photo, then words. */
+.alp-about { padding: clamp(32px, 3.5vw, 56px) 0 clamp(56px, 6vw, 96px); }
+.alp-about__title {
+  margin: 0 0 clamp(40px, 4.4vw, 72px); text-align: center;
+  font: 600 clamp(34px, 3vw, 46px)/1 var(--alp-font-display) !important;
+  letter-spacing: 0.01em; text-transform: uppercase;
+}
+.alp-about__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.alp-about__row + .alp-about__row { margin-top: clamp(32px, 3.2vw, 64px); }
+.alp-about__img { position: relative; justify-self: center; width: 55%; aspect-ratio: 1; overflow: hidden; background: var(--alp-card); }
+.alp-about__text { justify-self: center; display: flex; flex-direction: column; gap: 16px; width: min(60%, 600px); text-align: center; }
+.alp-about__row--flip .alp-about__img { order: 2; }
+.alp-about__head { margin: 0; font: 600 clamp(24px, 2vw, 34px)/1.1 var(--alp-font-display) !important; letter-spacing: 0.01em; text-transform: uppercase; }
+.alp-about__body { display: flex; flex-direction: column; gap: 14px; font: 17px/1.5 var(--alp-font-ui); }
 .alp-about__body p { margin: 0; }
-.alp-about__fill { flex: 1; }
-.alp-about__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 24px; border-top: 1px solid var(--alp-line); }
-.alp-about__facts dt { font: 600 16px/1.3 var(--alp-font-display); }
-.alp-about__facts dd { margin-top: 4px; font-size: 15px; }
-.alp-about__facts a { text-decoration: underline; text-underline-offset: 3px; }
-.alp-about__statement { padding: 96px 120px; text-align: center; font: 600 56px/1.1 var(--alp-font-display); }
-.alp-about__trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: 420px; padding: 0 12px 12px; }
-.alp-about__tri { position: relative; overflow: hidden; background: var(--alp-card); }
+.alp-about__close { margin-top: 6px; }
 @media (max-width: 749px) {
-  .alp-about__split { display: block; min-height: 0; }
-  .alp-about__photo { height: 460px; }
-  .alp-about__text { gap: 16px; padding: 28px 18px; }
-  .alp-about__title { font-size: 30px; }
-  .alp-about__body { gap: 16px; font-size: 16px; line-height: 1.6; }
-  .alp-about__fill { display: none; }
-  .alp-about__facts { gap: 16px; padding-top: 18px; margin-top: 6px; }
-  .alp-about__facts dt { font-size: 15px; }
-  .alp-about__facts dd { margin-top: 3px; font-size: 14px; }
-  .alp-about__statement { padding: 48px 18px; font-size: 34px; }
-  .alp-about__trio { display: block; height: auto; padding: 0; }
-  .alp-about__tri { height: 320px; }
-  .alp-about__tri + .alp-about__tri { margin-top: 6px; }
+  .alp-about { padding: 28px 0 56px; }
+  .alp-about__title { margin-bottom: 28px; font-size: 32px !important; }
+  .alp-about__row { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 0 18px; }
+  .alp-about__row + .alp-about__row { margin-top: 48px; }
+  .alp-about__img { width: 100%; }
+  .alp-about__row--flip .alp-about__img { order: 0; }
+  .alp-about__text { width: 100%; gap: 12px; }
+  .alp-about__head { font-size: 24px !important; }
+  .alp-about__body { font-size: 16px; }
 }
 
 /* Contact — Nov 2026, full colour: olive panel beside the form on bone,

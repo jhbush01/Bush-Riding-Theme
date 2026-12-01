@@ -177,17 +177,12 @@
     else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  /* Shop, Bush Map, Rides and Search open on hover (desktop) and stay open while the
-     pointer is anywhere over the header or the open panel; leaving both
-     closes it. Search is the exception once it's in use — with the field
-     focused or holding text it stays until Escape, the scrim, or a click
-     elsewhere, so a stray mouse doesn't throw away what was typed. */
+  /* Search (the one panel the nav opens) opens on hover or click (desktop)
+     and stays open while the pointer is anywhere over the header or the
+     panel; moving off both closes it, even with the field in use (owner,
+     Dec 2026). Whatever was typed stays in the field for next time. */
   var hoverT = null;
   var hoverOpenedAt = 0;
-  function searchInUse() {
-    var f = $('#alp-searchmenu [data-alp-live-search]');
-    return !!f && (document.activeElement === f || f.value.trim() !== '');
-  }
   document.addEventListener('mouseover', function (e) {
     if (!DESKTOP.matches) return;
     var btn = e.target.closest('[data-alp-hover]');
@@ -201,7 +196,6 @@
     var open = openId && document.getElementById(openId);
     if (!open || !open.closest('[data-alp-header]') || openId === 'alp-menu') return;
     if (e.target.closest('[data-alp-header]')) { clearTimeout(hoverT); return; }
-    if (openId === 'alp-searchmenu' && searchInUse()) return;
     /* Off the header and its menu: gone at once. */
     clearTimeout(hoverT);
     closePanel(true);
@@ -219,7 +213,6 @@
     if (!DESKTOP.matches || !openId || openId === 'alp-menu') return;
     var open = document.getElementById(openId);
     if (!open || !open.closest('[data-alp-header]')) return;
-    if (openId === 'alp-searchmenu' && searchInUse()) return;
     clearTimeout(hoverT);
     closePanel(true);
   });
