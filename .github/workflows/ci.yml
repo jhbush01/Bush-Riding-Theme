@@ -57,6 +57,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      # Node from .nvmrc — the one place the version lives.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
       # Checks the store settings without printing them: is each one the right
       # shape, and does the store accept the token? Written to the summary and
       # the commit, because when the action fails it says why only in its log.
@@ -355,6 +359,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+      # Node from .nvmrc — the one place the version lives.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
       - name: Audit
         env:
           TARGET_URL: ${{ github.event.inputs.url || vars.LIGHTHOUSE_URL || 'https://bushriding.cc' }}
@@ -472,6 +484,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      # Node from .nvmrc — the one place the version lives.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
       - name: Install Shopify CLI
         run: npm install --prefix "$RUNNER_TEMP/shopify-cli" --no-audit --no-fund @shopify/cli@5.0.2
       - name: Theme Check
