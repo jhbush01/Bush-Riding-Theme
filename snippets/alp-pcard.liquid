@@ -184,18 +184,23 @@
 <div class="alp-pcard alp-pcard--browse" data-alp-card data-alp-browse>
   <div class="alp-pcard__frame">
     <a class="alp-pcard__media" href="{{ url }}" tabindex="-1" aria-hidden="true">
+      {%- comment -%} --alp-k: each photo's place in the row; phones slide them side by side. {%- endcomment -%}
+      {%- assign sk = 0 -%}
       {%- if photo != blank -%}
-        {{ photo.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide is-on', loading: loading | default: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+        {%- assign sk_style = '--alp-k: ' | append: sk -%}{%- assign sk = sk | plus: 1 -%}
+        {{ photo.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide is-on', loading: loading | default: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '', style: sk_style }}
       {%- endif -%}
       {%- if hover != blank -%}
-        {{ hover.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+        {%- assign sk_style = '--alp-k: ' | append: sk -%}{%- assign sk = sk | plus: 1 -%}
+        {{ hover.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '', style: sk_style }}
       {%- endif -%}
       {%- for m in product.media -%}
         {%- assign mid = m.id | append: ',' -%}
         {%- assign mid_key = ',' | append: mid -%}
         {%- assign hay = ',' | append: extra_ids -%}
         {%- if hay contains mid_key -%}
-          {{ m.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+          {%- assign sk_style = '--alp-k: ' | append: sk -%}{%- assign sk = sk | plus: 1 -%}
+          {{ m.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '', style: sk_style }}
         {%- endif -%}
       {%- endfor -%}
     </a>
