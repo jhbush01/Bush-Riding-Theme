@@ -690,8 +690,22 @@ div.alp-scrim[hidden] { display: none; }
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
 .alp-prow:has(> .alp-pgrid) { padding: 0; }
-/* …or, with no products, a YouTube video (snippets/alp-yt) with a little
-   white round it: 16:9, never taller than the screen under the header. */
+/* …or, with no products, COMING SOON and buttons to the rest of Bush
+   Riding (home only; .alp-soon is the Coming soon category page)… */
+.alp-hsoon { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: clamp(56px, 6vw, 104px) 18px clamp(32px, 3.4vw, 56px); text-align: center; background: #fff; }
+.alp-hsoon__title {
+  margin: 0; font: 600 clamp(44px, 6vw, 96px)/0.95 var(--alp-font-display) !important;
+  letter-spacing: 0.005em; text-transform: uppercase;
+}
+.alp-hsoon__text { margin: 0; max-width: 46ch; font: 400 17px/1.5 var(--alp-font-ui); }
+.alp-hsoon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.alp-hsoon__actions .alp-btn { min-width: 200px; border-radius: 0; }
+@media (max-width: 749px) {
+  .alp-hsoon__actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
+  .alp-hsoon__actions .alp-btn { min-width: 0; }
+}
+/* …then a YouTube video (snippets/alp-yt) with a little white round it:
+   16:9, never taller than the screen under the header. */
 .alp-prow.alp-prow--video { --alp-yt-pad: clamp(10px, 1.6vw, 24px); padding: var(--alp-yt-pad); background: #fff; }
 .alp-yt {
   position: relative; aspect-ratio: 16 / 9; margin-inline: auto;

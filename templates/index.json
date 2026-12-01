@@ -30,8 +30,40 @@
         "heading": "",
         "link_label": "Shop all",
         "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
-        "empty_title": "Bush Riding"
-      }
+        "empty_title": "Bush Riding",
+        "soon_title": "Coming soon"
+      },
+      "blocks": {
+        "soon_map": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Bush Map",
+            "to": "map",
+            "url": ""
+          }
+        },
+        "soon_rides": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Upcoming rides",
+            "to": "rides",
+            "url": ""
+          }
+        },
+        "soon_about": {
+          "type": "soon_link",
+          "settings": {
+            "label": "About",
+            "to": "about",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "soon_map",
+        "soon_rides",
+        "soon_about"
+      ]
     },
     "shop": {
       "type": "alpine-home-shop",

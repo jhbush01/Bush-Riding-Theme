@@ -25,6 +25,8 @@
   endif
   assign second_caption = p.title | append: section.settings.second_suffix
 -%}
+{%- comment -%} No product published: nothing to show here, so the band waits (the product row shows Coming soon). {%- endcomment -%}
+{%- if p != blank and collections.all.products_count > 0 -%}
 <section class="alp alp-homeshop">
   {%- comment -%} ── Desktop ── {%- endcomment -%}
   <div class="alp-d">
@@ -126,6 +128,7 @@
     {%- endif -%}
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {
