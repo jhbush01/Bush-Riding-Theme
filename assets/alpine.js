@@ -325,13 +325,17 @@
         if (c && Date.now() - c.at < 20 * 60 * 1000) { wx = c.w; paintWx(wx); return; }
       } catch (err) {}
       var ll = at.split(',');
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=temperature_2m,weather_code&timezone=auto')
+      /* Through our Worker (map-api …/weather), which asks Open-Meteo, caches
+         the answer and always replies — a slow weather service never shows
+         up as an error on the page. */
+      var api = (cfg('api') || 'https://map-api.bushriding.cc').replace(/\/$/, '');
+      fetch(api + '/weather?lat=' + encodeURIComponent(ll[0]) + '&lon=' + encodeURIComponent(ll[1]), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (!d || !d.current) return;
-          var word = wxWord(d.current.weather_code);
+          if (!d || !isFinite(d.t)) return;
+          var word = wxWord(d.code);
           if (!word) return;
-          wx = { t: Math.round(d.current.temperature_2m), word: word };
+          wx = { t: Math.round(d.t), word: word };
           try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), w: wx })); } catch (err) {}
           paintWx(wx);
         })
@@ -1395,7 +1399,10 @@
     $$('[data-alp-recs]').forEach(function (row) {
       if (row._alp) return;
       row._alp = true;
-      fetch(row.getAttribute('data-alp-recs'))
+      /* redirect: 'manual' — on the store's myshopify address Shopify answers
+         with a redirect to bushriding.cc, which the browser would refuse as
+         cross-site and log as an error. Then the row just stays empty. */
+      fetch(row.getAttribute('data-alp-recs'), { redirect: 'manual' })
         .then(function (r) { return r.ok ? r.text() : ''; })
         .then(function (html) {
           var doc = new DOMParser().parseFromString(html, 'text/html');

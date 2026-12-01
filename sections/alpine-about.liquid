@@ -2,7 +2,9 @@
   About (D10 / M11) — Dec 2026, after the Sonny "Our story" page the owner
   chose as the reference: the title, centred and set large, then rows of a
   square photo beside a few centred lines, the photo swapping sides each
-  row. Phones stack each row: photo, then words.
+  row. A row with a long story sets it left in a wider column and keeps
+  its photo in view beside it while it scrolls. Phones stack each row:
+  photo, then words.
 
   Every word is in the theme editor: each row is a block (photo, heading,
   poem, text, closing line — the poem keeps its line breaks and indents), so rows can be added, removed, reordered and
@@ -20,7 +22,12 @@
   <h1 class="alp-about__title">{{ section.settings.title | default: page.title | escape }}</h1>
   {%- for block in section.blocks -%}
     {%- assign b = block.settings -%}
-    <div class="alp-about__row{% cycle '', ' alp-about__row--flip' %}" {{ block.shopify_attributes }}>
+    {%- comment -%}
+      A long story (over ~700 characters) reads better set left in a wider
+      column, with its photo staying in view beside it as it scrolls.
+    {%- endcomment -%}
+    {%- assign text_len = b.text | strip_html | size -%}
+    <div class="alp-about__row{% cycle '', ' alp-about__row--flip' %}{% if text_len > 700 %} alp-about__row--long{% endif %}" {{ block.shopify_attributes }}>
       <div class="alp-about__img">
         {%- if b.image != blank -%}
           {%- assign row_alt = b.image.alt | default: '' -%}
@@ -31,7 +38,14 @@
       <div class="alp-about__text">
         {%- if b.heading != blank -%}<h2 class="alp-about__head">{{ b.heading | escape }}</h2>{%- endif -%}
         {%- comment -%} A poem keeps its lines, the gaps between verses and any indents exactly as typed. {%- endcomment -%}
-        {%- if b.poem != blank -%}<p class="alp-about__poem">{{ b.poem | escape }}</p>{%- endif -%}
+        {%- if b.poem != blank -%}
+          {%- comment -%} Indented lines? Then the lines sit left inside the centred poem, so indents read as indents; otherwise each line is centred. {%- endcomment -%}
+          {%- assign poem_flat = b.poem | newline_to_br | strip_newlines -%}
+          {%- assign poem_first = b.poem | slice: 0 -%}
+          {%- assign indented = false -%}
+          {%- if poem_flat contains '<br /> ' or poem_first == ' ' -%}{%- assign indented = true -%}{%- endif -%}
+          <p class="alp-about__poem{% if indented %} alp-about__poem--indented{% endif %}">{{ b.poem | escape }}</p>
+        {%- endif -%}
         {%- if b.text != blank -%}<div class="alp-about__body">{{ b.text }}</div>{%- endif -%}
         {%- if b.closing != blank -%}<p class="alp-about__head alp-about__close">{{ b.closing | escape }}</p>{%- endif -%}
       </div>
