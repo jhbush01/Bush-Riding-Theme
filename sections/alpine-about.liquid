@@ -59,11 +59,11 @@
           {%- for p in paras -%}{%- assign pt = p | strip_html | strip -%}{%- if pt != blank -%}{%- assign para_count = para_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
           {%- if more_at > 0 and para_count > more_at -%}
             <div class="alp-about__body">
-              {%- for p in paras limit: more_at -%}{{ p }}</p>{%- endfor -%}
+              {%- for p in paras limit: more_at -%}{{ p | append: '</p>' }}{%- endfor -%}
               <details class="alp-about__more">
                 <summary class="alp-btn alp-btn--line alp-about__morebtn">{{ b.read_more_label | default: 'Read more' | escape }}</summary>
                 <div class="alp-about__body">
-                  {%- for p in paras offset: more_at -%}{%- assign pt = p | strip -%}{%- if pt != blank -%}{{ p }}</p>{%- endif -%}{%- endfor -%}
+                  {%- for p in paras offset: more_at -%}{%- assign pt = p | strip -%}{%- if pt != blank -%}{{ p | append: '</p>' }}{%- endif -%}{%- endfor -%}
                 </div>
               </details>
             </div>
