@@ -21,6 +21,11 @@
   Type headings only appear when a page mixes two or more Types and no
   filter or sort is on; the tiles do that job otherwise.
 
+  No product published at all: the Shop page (all products) is BUSH RIDING
+  GEAR COMING SOON with buttons to the rest of Bush Riding instead
+  (snippets/alp-gear-soon; the buttons are this section's "Coming soon
+  button" blocks). An empty category keeps its own Notify me page.
+
   Filters are Shopify's (Search & Discovery), so they exist on collection
   pages but not on Shopify's automatic Type pages. A collection named after
   a Type (handle "shorts" for Type "Shorts") takes that Type's place in the
@@ -63,6 +68,10 @@
     assign show_tools = false
     assign show_filters = false
   endif
+  assign gear_soon = false
+  if collection.handle == 'all' and collection.all_products_count == 0
+    assign gear_soon = true
+  endif
 
   assign page_title = collection.title
   if collection.current_type != blank
@@ -76,6 +85,9 @@
 -%}
 
 {%- paginate collection.products by 24 -%}
+{%- if gear_soon -%}
+  {%- render 'alp-gear-soon', title: section.settings.gear_title, text: section.settings.gear_text, blocks: section.blocks, page: true -%}
+{%- else -%}
 <section
   class="alp alp-cat"
   data-alp-cat
@@ -98,6 +110,9 @@
     assign page_block = nil
     if page_key != ''
       for b in section.blocks
+        if b.type != 'intro'
+          continue
+        endif
         assign bk = b.settings.match | handleize
         if bk == page_key
           assign page_block = b
@@ -398,6 +413,7 @@
     </nav>
   {%- endif -%}
 </section>
+{%- endif -%}
 {%- endpaginate -%}
 
 {% schema %}
@@ -408,6 +424,10 @@
     { "type": "image_picker", "id": "all_image", "label": "View all photo", "info": "The photo on the View all tile at the top of every collection page. Empty: a product photo is used." },
     { "type": "image_picker", "id": "lifestyle", "label": "Coming-soon photo", "info": "Shown on an empty (coming-soon) collection's page when the collection has no image of its own." },
     { "type": "checkbox", "id": "group_by_type", "label": "Group products by Type", "default": true, "info": "Headings per product Type (Shorts, …) where a page shows two or more Types. Off while a filter or sort is applied." },
+    { "type": "header", "content": "With no products at all" },
+    { "type": "paragraph", "content": "While no product is published to the Online Store, the Shop page shows this title and its buttons (add them as blocks: Coming soon button) instead of an empty grid." },
+    { "type": "text", "id": "gear_title", "label": "Title", "default": "BUSH RIDING GEAR COMING SOON", "info": "Set large and in capitals. Leave empty to hide." },
+    { "type": "text", "id": "gear_text", "label": "Line under it", "info": "Optional." },
     { "type": "text", "id": "soon_line", "label": "Coming-soon line", "default": "Coming in the next drop. Leave your email and we'll let you know the day they land.", "info": "Shown on an empty collection's page, above Notify me. A collection's own description replaces it." },
     {
       "type": "textarea", "id": "codes", "label": "Filter codes",
@@ -427,6 +447,24 @@
         { "type": "text", "id": "title", "label": "Small label", "info": "Set small above the headline. Defaults to the type or collection name." },
         { "type": "text", "id": "tagline", "label": "Headline", "info": "e.g. Made for the long way round." },
         { "type": "textarea", "id": "text", "label": "Text", "info": "Two or three sentences." }
+      ]
+    },
+    {
+      "type": "soon_link",
+      "name": "Coming soon button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Bush Map" },
+        {
+          "type": "select", "id": "to", "label": "Goes to", "default": "map",
+          "options": [
+            { "value": "map", "label": "The Bush Map site" },
+            { "value": "rides", "label": "Upcoming rides (Community)" },
+            { "value": "about", "label": "About page" },
+            { "value": "bush_map", "label": "Bush Map page on this store" },
+            { "value": "custom", "label": "Link below" }
+          ]
+        },
+        { "type": "url", "id": "url", "label": "Link", "info": "Used when Goes to is Link below." }
       ]
     }
   ]

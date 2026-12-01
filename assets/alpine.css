@@ -690,19 +690,21 @@ div.alp-scrim[hidden] { display: none; }
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
 .alp-prow:has(> .alp-pgrid) { padding: 0; }
-/* …or, with no products, COMING SOON and buttons to the rest of Bush
-   Riding (home only; .alp-soon is the Coming soon category page)… */
-.alp-hsoon { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: clamp(56px, 6vw, 104px) 18px clamp(32px, 3.4vw, 56px); text-align: center; background: #fff; }
-.alp-hsoon__title {
+/* …or, with no products, BUSH RIDING GEAR COMING SOON and buttons to the
+   rest of Bush Riding (snippets/alp-gear-soon — here and on the Shop page,
+   where it fills the screen; .alp-soon is an empty category's page)… */
+.alp-gsoon { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: clamp(56px, 6vw, 104px) 18px clamp(32px, 3.4vw, 56px); text-align: center; background: #fff; }
+.alp-gsoon__title {
   margin: 0; font: 600 clamp(44px, 6vw, 96px)/0.95 var(--alp-font-display) !important;
-  letter-spacing: 0.005em; text-transform: uppercase;
+  letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance;
 }
-.alp-hsoon__text { margin: 0; max-width: 46ch; font: 400 17px/1.5 var(--alp-font-ui); }
-.alp-hsoon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
-.alp-hsoon__actions .alp-btn { min-width: 200px; border-radius: 0; }
+.alp-gsoon--page { min-height: calc(100svh - var(--alp-hd, 0px) - 160px); justify-content: center; }
+.alp-gsoon__text { margin: 0; max-width: 46ch; font: 400 17px/1.5 var(--alp-font-ui); }
+.alp-gsoon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.alp-gsoon__actions .alp-btn { min-width: 200px; border-radius: 0; }
 @media (max-width: 749px) {
-  .alp-hsoon__actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
-  .alp-hsoon__actions .alp-btn { min-width: 0; }
+  .alp-gsoon__actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
+  .alp-gsoon__actions .alp-btn { min-width: 0; }
 }
 /* …then a YouTube video (snippets/alp-yt) with a little white round it:
    16:9, never taller than the screen under the header. */

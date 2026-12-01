@@ -1,0 +1,40 @@
+{%- comment -%}
+  Bush Riding gear, coming soon: shown while no product is published to the
+  Online Store. A big title in capitals, an optional line, then buttons to
+  the rest of Bush Riding (Bush Map, upcoming rides, About…). Used by the
+  home page's product row and the Shop page (all products), each with its
+  own title and buttons in the theme editor.
+
+  Accepts:
+  - title: {String}
+  - text: {String} optional line under it
+  - blocks: {Array} the section's blocks; the "soon_link" ones are the buttons
+  - page: {Boolean} the page's main heading (h1), filling the screen
+{%- endcomment -%}
+{%- capture links -%}
+  {%- assign n = 0 -%}
+  {%- for block in blocks -%}
+    {%- if block.type == 'soon_link' and block.settings.label != blank -%}
+      {%- capture href -%}{%- if block.settings.to == 'custom' -%}{{ block.settings.url }}{%- else -%}{%- render 'alp-link', to: block.settings.to -%}{%- endif -%}{%- endcapture -%}
+      {%- assign href = href | strip -%}
+      {%- if href != blank -%}
+        <a class="alp-btn{% if n > 0 %} alp-btn--line{% endif %}" href="{{ href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- assign n = n | plus: 1 -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign links = links | strip -%}
+{%- if title != blank or links != blank -%}
+  <section class="alp alp-gsoon{% if page %} alp-gsoon--page{% endif %}">
+    {%- if title != blank -%}
+      {%- if page -%}
+        <h1 class="alp-gsoon__title">{{ title | escape }}</h1>
+      {%- else -%}
+        <h2 class="alp-gsoon__title">{{ title | escape }}</h2>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if text != blank -%}<p class="alp-gsoon__text">{{ text | escape }}</p>{%- endif -%}
+    {%- if links != blank -%}<div class="alp-gsoon__actions">{{ links }}</div>{%- endif -%}
+  </section>
+{%- endif -%}
