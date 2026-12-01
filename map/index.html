@@ -70,12 +70,6 @@
     <!-- Deployment config — the only place to set per-environment values. -->
     <script>
       window.BRM_CONFIG = {
-        // Klaviyo client-side flow. companyId is the PUBLIC key (safe in
-        // client code — the /client/* endpoints need nothing else, and a
-        // private pk_ key must never appear here). Every GPX download
-        // subscribes to the "Bush Riding Map" list.
-        klaviyoCompanyId: "W9QAij",
-        klaviyoListId: "R3335d", // "Bush Riding Map"
         // Community routes Worker (approved submissions). Empty = curated only.
         communityApi: "https://map-api.bushriding.cc",
         // Personal ride diary Worker — proxied same-origin via /diary-api
@@ -230,8 +224,8 @@
         </div>
       </div>
 
-      <!-- Legal + contact. The map collects email addresses (GPX gate) and
-           account credentials, so a privacy path has to be reachable from
+      <!-- Legal + contact. The map collects account credentials and route
+           submissions, so a privacy path has to be reachable from
            anywhere in the app, not just the storefront. -->
       <nav class="sidebar__legal" aria-label="Legal and contact">
         <a href="https://bushriding.cc/policies/privacy-policy" target="_blank" rel="noopener">Privacy</a>
@@ -493,31 +487,6 @@
       </div>
     </section>
 
-    <!-- Email gate modal -->
-    <div id="gate" class="gate" aria-hidden="true">
-      <div class="gate__backdrop" data-gate-close></div>
-      <div class="gate__dialog" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-        <button class="gate__close" data-gate-close aria-label="Close">&times;</button>
-        <h2 id="gate-title" class="gate__title">Get the route. Join the bush.</h2>
-        <p class="gate__privacy">We use your email to send the GPX and the occasional ride note. No spam, unsubscribe anytime — see our <a href="https://bushriding.cc/policies/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
-        <p class="gate__copy">
-          Drop your email and the GPX is yours. We send the occasional route, nothing else.
-        </p>
-        <form id="gate-form" class="gate__form">
-          <input
-            id="gate-email"
-            class="gate__input"
-            type="email"
-            required
-            autocomplete="email"
-            placeholder="you@email.com"
-            aria-label="Email address"
-          />
-          <button type="submit" class="button button--primary gate__submit">Get the route</button>
-          <p id="gate-error" class="gate__error" role="alert" hidden></p>
-        </form>
-      </div>
-    </div>
 
     <!-- ============ Diary: auth modal ============ -->
     <div id="auth-modal" class="modal" aria-hidden="true">

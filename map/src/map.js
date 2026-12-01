@@ -1,6 +1,6 @@
 // Bush Riding Routes — map init, sources/layers, pins, selection, panel.
 import { setupFilters, applyFilters } from "./filters.js";
-import { setupGate } from "./gate.js";
+import { downloadGpx } from "./download.js";
 import { installTileProtocol, wrapTileUrl, prefetchTiles, clearBackgroundQueue, setBusyCheck, resumePrefetch, prefetchStats } from "./tile-cache.js";
 
 const CONFIG = window.BRM_CONFIG || {};
@@ -319,7 +319,6 @@ let mapReady = false;
 let routeFeatures = []; // full LineString features
 const routeById = new Map();
 let selectedId = null;
-let requestDownload; // from gate
 // Routes that share a start (e.g. a 50/95/135 km set from one trailhead) collapse
 // to a single pin. routeToPinId maps each route id to its pin's id (the group's
 // first route) so selecting any member still highlights the right pin.
@@ -889,7 +888,6 @@ function preloadPhoto(src) {
 
 // Wire everything that does NOT depend on the map being up.
 function initUI() {
-  requestDownload = setupGate();
   initBrandLogo();
   setupFilters(routeFeatures, refresh);
   setupDetailPanel();
@@ -3115,7 +3113,7 @@ function fillDetail(feature) {
   // GPX (gated). setPrimaryCTA keeps a text link to the page when Strava
   // takes the button, so the write-up and reviews never become unreachable.
   setPrimaryCTA(p);
-  setCTA("Download GPX", null, () => requestDownload({ id: p.id, gpx_url: p.gpx_url }));
+  setCTA("Download GPX", null, () => downloadGpx({ id: p.id, gpx_url: p.gpx_url }));
   drawElevation(feature);
   // Reviews + aggregate rating (async; enhancement only).
   if (window.brmReviews) window.brmReviews.show(p.id, p.name);
@@ -3156,7 +3154,7 @@ function fillEventDetail(feature) {
   const gpx2 = els.detail.querySelector("#detail-gpx2");
   if (route && rp.gpx_url) {
     gpx2.style.display = "";
-    gpx2.onclick = () => requestDownload({ id: rp.id, gpx_url: rp.gpx_url });
+    gpx2.onclick = () => downloadGpx({ id: rp.id, gpx_url: rp.gpx_url });
   } else {
     gpx2.style.display = "none";
   }
