@@ -2,7 +2,7 @@
   Home product row — shop cards after the Sonny reference (Nov 2026,
   snippets/alp-pcard): four across edge to edge on desktop, two by two on
   phones, each colour its own card, the photo fading to a model shot on
-  hover. Fewer than four sit centred. Only real products; coming-soon
+  hover, with ← → (swipe on phones) to step through that colour's photos. Fewer than four sit centred. Only real products; coming-soon
   categories live on their own pages.
 
   One card (one product in one colour): a feature instead of a row — the photo (sized to fit the
@@ -92,7 +92,7 @@
   {%- endif -%}
   <div class="alp-pgrid alp-pgrid--centre">
     {%- for p in source.products limit: limit -%}
-      {%- render 'alp-pcards', product: p, sizes: '(min-width: 750px) 25vw, 50vw' -%}
+      {%- render 'alp-pcards', product: p, sizes: '(min-width: 750px) 25vw, 50vw', browse: true -%}
     {%- else -%}
       <p class="alp-prow__empty">Products show here once they're published to the Online Store.</p>
     {%- endfor -%}

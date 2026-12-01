@@ -77,7 +77,11 @@ most of the work — text and icon as support. Show, don't tell.
   tokens (the prefix is historical). Shared config — Rides /
   About / Bush Map pages, map API, time zone, weather, Strava — is in
   Theme settings → Bush Riding, read through `snippets/alp-link.liquid`.
-  The shop menu is built from Shopify itself (`snippets/alp-shop-links`):
+  The header nav is plain links — Shop, Bush Map, Community (the Rides
+  page; "Rides" was renamed Community in Dec 2026) — no dropdown menus on
+  desktop or in the phone menu (owner, Dec 2026); only Search opens a
+  panel. The shop menu snippet (`snippets/alp-shop-links`) is built from
+  Shopify itself:
   product Types first (Shorts → its url_for_type page), then collections.
   A collection whose handle matches a Type (`shorts` for Shorts) stands in
   for that Type everywhere — that is how a Type gets Shopify's filters,
@@ -88,7 +92,9 @@ most of the work — text and icon as support. Show, don't tell.
   All filters buttons, then products on the first screen as shop cards
   (`snippets/alp-pcards` → `alp-pcard`, Sonny reference, Nov 2026 — also
   the home product row): one card per colour, four across edge to edge
-  (2×2 on phones), 5:6 photo fading to a model shot on hover. The card
+  (2×2 on phones), 5:6 photo fading to a model shot on hover; on the
+  home page ← → arrows (swipe on phones) step through the colour's
+  photos, as on the Sonny shop. The card
   photo and hover photo are picked by media alt text — "Black" for the
   colour's product shot, "Black, model" for its model shot; the first card
   plays the product's video if it has one; the Story block (photo + words)
@@ -102,10 +108,10 @@ most of the work — text and icon as support. Show, don't tell.
   page — the header's Shop dropdown is it.
   Pages need no template choice: the default `page.json` carries the About,
   Rides, Bush Map and Contact layouts, each shown only for its page handle
-  (`about`, `rides`, `bush-map`, `contact`). About and Contact (Nov 2026)
-  tell the brand story in full colour bands (olive, mist, bone, flare) from
-  its roots — the drovers' stock routes, "same dirt, a different steed" —
-  and every word is a section setting. The blog template is the Rides layout too, so Rides
+  (`about`, `rides`, `bush-map`, `contact`). About is the clean, simple
+  split (photo | story, statement, three photos) — a full-colour rebuild
+  was tried and rejected in Dec 2026; keep it simple. Contact (Nov 2026)
+  is olive / bone / mist with Shopify's contact form, every word a setting. The blog template is the Rides layout too, so Rides
   works before a rides page exists.
   The product page (`sections/alpine-product.liquid`, Satisfy reference
   layout) reads product metafields in the `custom` namespace — statement,

@@ -1,12 +1,13 @@
 {%- comment -%}
   A product as shop cards (Sonny reference, Nov 2026): one card per colour
   when the product comes in more than one (DustGrid – Black, DustGrid –
-  Mist), else one card. Each card is snippets/alp-pcard.
+  Dust), else one card. Each card is snippets/alp-pcard.
 
   product – required
   loading – 'eager' for cards above the fold
   sizes   – image sizes
   video   – true to play the product's video on its first card
+  browse  – true to let people click / swipe between each card's photos
 {%- endcomment -%}
 {%- liquid
   assign colour_opt = nil
@@ -26,8 +27,8 @@
   {%- for v in colour_opt.values -%}
     {%- assign vid = false -%}
     {%- if video and forloop.first -%}{%- assign vid = true -%}{%- endif -%}
-    {%- render 'alp-pcard', product: product, colour: v, opt_pos: colour_opt.position, all_colours: all_colours, loading: loading, sizes: sizes, video: vid -%}
+    {%- render 'alp-pcard', product: product, colour: v, opt_pos: colour_opt.position, all_colours: all_colours, loading: loading, sizes: sizes, video: vid, browse: browse -%}
   {%- endfor -%}
 {%- else -%}
-  {%- render 'alp-pcard', product: product, loading: loading, sizes: sizes, video: video -%}
+  {%- render 'alp-pcard', product: product, loading: loading, sizes: sizes, video: video, browse: browse -%}
 {%- endif -%}

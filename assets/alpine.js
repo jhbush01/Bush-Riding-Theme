@@ -755,6 +755,66 @@
     setTimeout(function () { if (g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); }, 60);
   });
 
+  /* ── Shop cards: step through a colour's photos (home) ──
+     Hover (desktop) shows the model shot and the arrows; the arrows step,
+     wrapping round; leaving the card goes back to the first photo. On a
+     phone a sideways swipe steps instead, and the tap that ends a swipe
+     doesn't open the product. */
+  var CARD_HOVER = window.matchMedia('(hover: hover) and (min-width: 750px)');
+  function pcardGo(card, to) {
+    var slides = $$('.alp-pcard__slide', card);
+    if (slides.length < 2) return;
+    var n = slides.length, i = ((to % n) + n) % n;
+    slides.forEach(function (sl, k) {
+      if (k === i && sl.getAttribute('loading') === 'lazy') sl.setAttribute('loading', 'eager');
+      sl.classList.toggle('is-on', k === i);
+    });
+    $$('.alp-pcard__dot', card).forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    card._alpI = i;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-alp-pcard-step]');
+    if (b) {
+      e.preventDefault();
+      var card = b.closest('[data-alp-browse]');
+      if (card) pcardGo(card, (card._alpI || 0) + parseInt(b.getAttribute('data-alp-pcard-step'), 10));
+      return;
+    }
+    var media = e.target.closest('[data-alp-browse] .alp-pcard__media');
+    if (media) {
+      var c = media.closest('[data-alp-browse]');
+      if (c._alpSwiped && Date.now() - c._alpSwiped < 400) e.preventDefault();
+    }
+  });
+  document.addEventListener('mouseover', function (e) {
+    if (!CARD_HOVER.matches) return;
+    var card = e.target.closest && e.target.closest('[data-alp-browse]');
+    if (!card || card._alpIn) return;
+    card._alpIn = true;
+    if (!card._alpI) pcardGo(card, 1);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var card = e.target.closest && e.target.closest('[data-alp-browse]');
+    if (!card || !card._alpIn || (e.relatedTarget && card.contains(e.relatedTarget))) return;
+    card._alpIn = false;
+    pcardGo(card, 0);
+  });
+  var swipe = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    var media = e.target.closest && e.target.closest('[data-alp-browse] .alp-pcard__media');
+    swipe = media ? { card: media.closest('[data-alp-browse]'), x: e.clientX, y: e.clientY } : null;
+  }, { passive: true });
+  document.addEventListener('pointerup', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, card = swipe.card;
+    swipe = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    pcardGo(card, (card._alpI || 0) + (dx < 0 ? 1 : -1));
+    card._alpSwiped = Date.now();
+  }, { passive: true });
+  document.addEventListener('pointercancel', function () { swipe = null; });
+
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
      and looping. It only runs while it's on screen, never for visitors who
@@ -1378,7 +1438,7 @@
   /* ── Header over the opening photo: clear until the photo has gone up
      behind it, then the bone bar (body.alp-hd-solid). The clear look itself
      is CSS (alpine.css), so there's no flash before this runs. */
-  var HERO_SEL = '.alp-hero, .alp-about__hero';
+  var HERO_SEL = '.alp-hero';
   var heroTick = false;
   /* Same test as the script at the end of <main> (layout/theme.liquid), run
      again when the theme editor adds, moves or removes a section. */

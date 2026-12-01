@@ -1,5 +1,5 @@
 {%- comment -%}
-  Contact — Nov 2026, in the About page's colours. Phones and desktop.
+  Contact — Nov 2026, full colour (olive, bone, mist). Phones and desktop.
 
     1. Split: olive panel (title, a few lines, email / Instagram / Strava)
        beside the form on bone (name, email, what it's about, message).
@@ -35,7 +35,7 @@
 <div class="alp alp-contact">
   <div class="alp-contact__split">
     <div class="alp-contact__panel">
-      {%- if s.eyebrow != blank -%}<p class="alp-about__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+      {%- if s.eyebrow != blank -%}<p class="alp-contact__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
       <h1 class="alp-contact__title">{{ s.heading | default: page.title | escape }}</h1>
       <div class="alp-contact__intro">{{ s.intro }}</div>
       <ul class="alp-contact__ways" role="list">
@@ -100,8 +100,8 @@
     </div>
   </div>
 
-  <section class="alp-about__band alp-about__band--mist alp-contact__first">
-    <div class="alp-about__chapter alp-about__chapter--wide">
+  <section class="alp-contact__band alp-contact__first">
+    <div class="alp-contact__inner">
       <h2 class="alp-contact__firsttitle">{{ s.first_title | escape }}</h2>
       <ul class="alp-contact__answers" role="list">
         {%- if size_url != blank -%}
