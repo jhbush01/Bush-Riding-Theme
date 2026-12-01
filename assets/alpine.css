@@ -833,7 +833,8 @@ div.alp-scrim[hidden] { display: none; }
 .alp a.alp-mcard__go:hover { color: inherit; }
 /* Home photo pair buttons: Rides in mist, Bush Map in flare (desktop chip
    and phone button alike). */
-.alp-duo--to-rides .alp-chip, .alp-duo--to-rides .alp-mcard__btn { background: var(--alp-mist); border-color: var(--alp-mist); color: var(--alp-ink); }
+/* Text on mist is the deeper olive: brand olive on mist is 4.3:1, under the 4.5:1 small text needs; this is 6.5:1. */
+.alp-duo--to-rides .alp-chip, .alp-duo--to-rides .alp-mcard__btn { background: var(--alp-mist); border-color: var(--alp-mist); color: #2f2f26; }
 .alp-duo--to-map .alp-chip, .alp-duo--to-map .alp-mcard__btn,
 .alp-duo--to-bush_map .alp-chip, .alp-duo--to-bush_map .alp-mcard__btn { background: var(--alp-flare); border-color: var(--alp-flare); color: var(--alp-ink); }
 /* Phones: the Rides and Bush Map photos stack edge to edge — no gaps, no
