@@ -1488,6 +1488,15 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-about__poem--indented { text-align: left; }
 .alp-about__body p { margin: 0; }
 .alp-about__close { margin-top: 6px; }
+/* Read more: the rest of a long text opens under the button; the button goes. */
+.alp-about__more > summary { list-style: none; }
+.alp-about__more > summary::-webkit-details-marker { display: none; }
+.alp-about__morebtn { align-self: flex-start; margin-top: 4px; padding: 12px 22px; border-radius: 0; cursor: pointer; }
+.alp-about__row:not(.alp-about__row--long) .alp-about__morebtn { align-self: center; }
+.alp-about__more[open] > summary { display: none; }
+/* Closing line and Shop now, centred under the rows. */
+.alp-about__end { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: clamp(48px, 5vw, 80px); padding: 0 18px; text-align: center; }
+.alp-about__shop { min-width: 200px; border-radius: 0; }
 /* A long story: left-set in a wider column (~70 characters a line) from the
    top of the row, its photo staying in view beside it as it scrolls. */
 .alp-about__row--long { align-items: start; }

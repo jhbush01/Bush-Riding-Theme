@@ -9,7 +9,9 @@
   Every word is in the theme editor: each row is a block (photo, heading,
   poem, text, closing line — the poem keeps its line breaks and indents), so rows can be added, removed, reordered and
   rewritten there. The page's own content in Online Store → Pages isn't
-  shown.
+  shown. A row's text can open with its first few paragraphs and a Read
+  more button for the rest. Under the rows: a closing line and a Shop now
+  button.
 {%- endcomment -%}
 {%- liquid
   assign show = true
@@ -46,11 +48,41 @@
           {%- if poem_flat contains '<br /> ' or poem_first == ' ' -%}{%- assign indented = true -%}{%- endif -%}
           <p class="alp-about__poem{% if indented %} alp-about__poem--indented{% endif %}">{{ b.poem | escape }}</p>
         {%- endif -%}
-        {%- if b.text != blank -%}<div class="alp-about__body">{{ b.text }}</div>{%- endif -%}
+        {%- if b.text != blank -%}
+          {%- comment -%}
+            Read more: the first N paragraphs show, the rest open from a Read
+            more button (a details element, so it works without script).
+          {%- endcomment -%}
+          {%- assign more_at = b.read_more_after | default: 0 -%}
+          {%- assign paras = b.text | split: '</p>' -%}
+          {%- assign para_count = 0 -%}
+          {%- for p in paras -%}{%- assign pt = p | strip_html | strip -%}{%- if pt != blank -%}{%- assign para_count = para_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+          {%- if more_at > 0 and para_count > more_at -%}
+            <div class="alp-about__body">
+              {%- for p in paras limit: more_at -%}{{ p }}</p>{%- endfor -%}
+              <details class="alp-about__more">
+                <summary class="alp-btn alp-btn--line alp-about__morebtn">{{ b.read_more_label | default: 'Read more' | escape }}</summary>
+                <div class="alp-about__body">
+                  {%- for p in paras offset: more_at -%}{%- assign pt = p | strip -%}{%- if pt != blank -%}{{ p }}</p>{%- endif -%}{%- endfor -%}
+                </div>
+              </details>
+            </div>
+          {%- else -%}
+            <div class="alp-about__body">{{ b.text }}</div>
+          {%- endif -%}
+        {%- endif -%}
         {%- if b.closing != blank -%}<p class="alp-about__head alp-about__close">{{ b.closing | escape }}</p>{%- endif -%}
       </div>
     </div>
   {%- endfor -%}
+  {%- if section.settings.end_line != blank or section.settings.end_button != blank -%}
+    <div class="alp-about__end">
+      {%- if section.settings.end_line != blank -%}<p class="alp-about__head">{{ section.settings.end_line | escape }}</p>{%- endif -%}
+      {%- if section.settings.end_button != blank -%}
+        <a class="alp-btn alp-about__shop" href="{{ section.settings.end_link | default: routes.all_products_collection_url }}">{{ section.settings.end_button | escape }}</a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
 </section>
 {%- endif -%}
 
@@ -60,7 +92,11 @@
   "tag": "div",
   "settings": [
     { "type": "text", "id": "only_handle", "label": "Only on the page with handle", "info": "Used on the default page template, where every page shares one layout list. Leave empty to always show." },
-    { "type": "text", "id": "title", "label": "Title", "default": "About", "info": "Set large and in capitals at the top." }
+    { "type": "text", "id": "title", "label": "Title", "default": "About", "info": "Set large and in capitals at the top." },
+    { "type": "header", "content": "After the rows" },
+    { "type": "text", "id": "end_line", "label": "Closing line", "default": "Made for the detour.", "info": "Set large and in capitals, centred under the last row. Leave empty to hide." },
+    { "type": "text", "id": "end_button", "label": "Button", "default": "Shop now", "info": "Leave empty to hide." },
+    { "type": "url", "id": "end_link", "label": "Button link", "info": "Leave empty for all products." }
   ],
   "blocks": [
     {
@@ -71,6 +107,8 @@
         { "type": "text", "id": "heading", "label": "Heading", "info": "Optional. Set in capitals above the text." },
         { "type": "textarea", "id": "poem", "label": "Poem", "info": "For verse: every line break, blank line between verses and indent shows exactly as typed here. Shown above Text; leave Text empty for a poem on its own." },
         { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "range", "id": "read_more_after", "label": "Read more after paragraph", "min": 0, "max": 30, "step": 1, "default": 0, "info": "0 shows the whole text. Otherwise that many paragraphs show, then a Read more button opens the rest." },
+        { "type": "text", "id": "read_more_label", "label": "Read more button", "default": "Read more" },
         { "type": "text", "id": "closing", "label": "Closing line", "info": "Optional. Set like the heading, under the text." }
       ]
     }
