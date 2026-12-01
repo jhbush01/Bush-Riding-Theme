@@ -28,7 +28,9 @@
         "limit": 3,
         "dots": false,
         "heading": "",
-        "link_label": "Shop all"
+        "link_label": "Shop all",
+        "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
+        "empty_title": "Bush Riding"
       }
     },
     "shop": {

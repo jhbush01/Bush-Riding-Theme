@@ -9,6 +9,10 @@
   screen) with the name, price, colours, the product's statement and two
   buttons beside it on desktop, under it on phones. Shop now opens the
   product page (size, then Buy now); Explore more opens the collection.
+
+  No products published: a YouTube video (set in the section) stands in for
+  the row, edge to edge, played on a tap (snippets/alp-yt). It goes by
+  itself once a product is published.
 {%- endcomment -%}
 {%- liquid
   assign source = section.settings.collection | default: collections.all
@@ -27,8 +31,22 @@
     endfor
     assign cards = cards | plus: pc
   endfor
+  assign yt = section.settings.empty_video
+  assign show_video = false
+  if yt != blank and yt.type == 'youtube'
+    if cards == 0 or section.settings.empty_always
+      assign show_video = true
+    endif
+  endif
 -%}
-{%- if cards == 1 -%}
+{%- if show_video -%}
+  <section class="alp alp-prow alp-prow--video">
+    {%- render 'alp-yt', video: yt, poster: section.settings.empty_poster, title: section.settings.empty_title -%}
+  </section>
+{%- endif -%}
+{%- if cards == 0 and show_video -%}
+  {%- comment -%} No products: the video above stands in for the row. {%- endcomment -%}
+{%- elsif cards == 1 -%}
   {%- liquid
     assign p = source.products.first
     assign photo = p.featured_media.preview_image
@@ -113,7 +131,13 @@
     { "type": "header", "content": "With one product" },
     { "type": "paragraph", "content": "A single product shows as a feature: the photo with its name, price and two buttons beside it. The line under the price is the product's statement (custom.statement metafield)." },
     { "type": "text", "id": "shop_label", "label": "Product button", "default": "Shop now" },
-    { "type": "text", "id": "explore_label", "label": "Second button", "default": "Explore more", "info": "Opens the collection above, or the product's own category." }
+    { "type": "text", "id": "explore_label", "label": "Second button", "default": "Explore more", "info": "Opens the collection above, or the product's own category." },
+    { "type": "header", "content": "With no products" },
+    { "type": "paragraph", "content": "While no products are published to the Online Store, this video shows edge to edge in the row's place. It loads only when someone presses play, so it doesn't slow the page." },
+    { "type": "video_url", "id": "empty_video", "label": "YouTube video", "accept": ["youtube"] },
+    { "type": "image_picker", "id": "empty_poster", "label": "Cover image", "info": "Shown until it's played. Leave empty for YouTube's own thumbnail." },
+    { "type": "text", "id": "empty_title", "label": "Video title", "default": "Bush Riding", "info": "Read out by screen readers." },
+    { "type": "checkbox", "id": "empty_always", "label": "Show the video with products too", "default": false, "info": "Puts it above the products, e.g. to check how it looks before unpublishing them." }
   ],
   "presets": [{ "name": "Product row" }]
 }

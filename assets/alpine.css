@@ -690,6 +690,23 @@ div.alp-scrim[hidden] { display: none; }
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
 .alp-prow:has(> .alp-pgrid) { padding: 0; }
+/* …or, with no products, a YouTube video edge to edge (snippets/alp-yt):
+   16:9, never taller than the screen under the header. */
+.alp-prow.alp-prow--video { padding: 0; }
+.alp-yt { position: relative; height: min(56.25vw, calc(100svh - var(--alp-hd, 0px))); background: var(--alp-ink); overflow: hidden; }
+.alp-yt iframe { border: 0; }
+.alp-yt__play { position: absolute; inset: 0; display: block; color: var(--alp-flare); }
+.alp-yt__play .alp-fill { object-fit: cover; }
+.alp-yt__btn {
+  position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px;
+  filter: drop-shadow(0 0 1px rgba(47, 47, 38, 0.9)) drop-shadow(0 2px 6px rgba(47, 47, 38, 0.55));
+  transition: transform 0.2s ease;
+}
+.alp-yt__play:hover .alp-yt__btn { transform: scale(1.06); }
+.alp-yt__play:focus-visible { outline: 2px solid var(--alp-flare); outline-offset: -6px; }
+@media (max-width: 749px) {
+  .alp-yt__btn { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+}
 .alp-prow:has(> .alp-pgrid) .alp-prow__head { padding: 32px clamp(16px, 5vw, 80px) 0; }
 .alp-prow__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
 .alp-prow__title { margin: 0; font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--alp-font-display); }
