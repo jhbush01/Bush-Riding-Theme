@@ -42,8 +42,16 @@
     {%- if section.settings.tagline != blank -%}
       <p class="alp-hero__tagline">{{ section.settings.tagline | escape }}</p>
     {%- endif -%}
-    {%- if section.settings.button_label != blank -%}
-      <a class="alp-hero__btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>
+    {%- comment -%} No product published: the button points at the story instead of an empty shop. {%- endcomment -%}
+    {%- assign btn_label = section.settings.button_label -%}
+    {%- assign btn_link = section.settings.button_link | default: routes.all_products_collection_url -%}
+    {%- if collections.all.products_count == 0 and section.settings.soon_button_label != blank -%}
+      {%- capture about_url -%}{%- render 'alp-link', to: 'about' -%}{%- endcapture -%}
+      {%- assign btn_label = section.settings.soon_button_label -%}
+      {%- assign btn_link = section.settings.soon_button_link | default: about_url | strip -%}
+    {%- endif -%}
+    {%- if btn_label != blank and btn_link != blank -%}
+      <a class="alp-hero__btn" href="{{ btn_link }}">{{ btn_label | escape }}</a>
     {%- endif -%}
   </div>
 </section>
@@ -68,7 +76,10 @@
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Made for the detour." },
     { "type": "header", "content": "Phone" },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the kit", "info": "Phones only. Leave empty for no button." },
-    { "type": "url", "id": "button_link", "label": "Button link", "info": "Leave empty for all products." }
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Leave empty for all products." },
+    { "type": "header", "content": "With no products" },
+    { "type": "text", "id": "soon_button_label", "label": "Button", "default": "Our story", "info": "Used instead while no product is published to the Online Store. Leave empty to keep the button above." },
+    { "type": "url", "id": "soon_button_link", "label": "Button link", "info": "Leave empty for the About page." }
   ],
   "presets": [{ "name": "Home hero" }]
 }

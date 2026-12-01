@@ -18,7 +18,8 @@
         "wordmark_tone": "bone",
         "tagline": "",
         "button_label": "Shop the kit",
-        "button_link": ""
+        "button_link": "",
+        "soon_button_label": "Our story"
       }
     },
     "products": {
@@ -31,7 +32,7 @@
         "link_label": "Shop all",
         "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
         "empty_title": "Bush Riding",
-        "soon_title": "BUSH RIDING GEAR COMING SOON"
+        "soon_title": "BUSH RIDING GEAR LAUNCH EARLY 2027"
       },
       "blocks": {
         "soon_map": {
@@ -39,7 +40,8 @@
           "settings": {
             "label": "Bush Map",
             "to": "map",
-            "url": ""
+            "url": "",
+            "style": "flare"
           }
         },
         "soon_rides": {

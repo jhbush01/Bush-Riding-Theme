@@ -8,7 +8,8 @@
   Accepts:
   - title: {String}
   - text: {String} optional line under it
-  - blocks: {Array} the section's blocks; the "soon_link" ones are the buttons
+  - blocks: {Array} the section's blocks; the "soon_link" ones are the buttons,
+    each in its own colour (Automatic: the first solid, the rest outlined)
   - page: {Boolean} the page's main heading (h1), filling the screen
 {%- endcomment -%}
 {%- capture links -%}
@@ -18,7 +19,17 @@
       {%- capture href -%}{%- if block.settings.to == 'custom' -%}{{ block.settings.url }}{%- else -%}{%- render 'alp-link', to: block.settings.to -%}{%- endif -%}{%- endcapture -%}
       {%- assign href = href | strip -%}
       {%- if href != blank -%}
-        <a class="alp-btn{% if n > 0 %} alp-btn--line{% endif %}" href="{{ href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- liquid
+          assign look = block.settings.style | default: 'auto'
+          if look == 'auto'
+            if n > 0
+              assign look = 'line'
+            else
+              assign look = 'solid'
+            endif
+          endif
+        -%}
+        <a class="alp-btn{% if look == 'line' %} alp-btn--line{% elsif look == 'flare' %} alp-btn--flare{% endif %}" href="{{ href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
         {%- assign n = n | plus: 1 -%}
       {%- endif -%}
     {%- endif -%}

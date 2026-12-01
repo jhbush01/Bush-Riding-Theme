@@ -10,10 +10,10 @@
   buttons beside it on desktop, under it on phones. Shop now opens the
   product page (size, then Buy now); Explore more opens the collection.
 
-  No products published: BUSH RIDING GEAR COMING SOON and buttons to the
-  rest of Bush Riding (snippets/alp-gear-soon; the buttons are the
-  section's blocks), then a YouTube
-  video (set in the section) in YouTube's own player with a little white
+  No products published: the launch title (BUSH RIDING GEAR LAUNCH EARLY
+  2027) and buttons to the rest of Bush Riding (snippets/alp-gear-soon; the
+  buttons are the section's blocks), then a YouTube video (set in the
+  section) in YouTube's own player with a little white
   round it (snippets/alp-yt). Both go by themselves once a product is
   published.
 {%- endcomment -%}
@@ -140,7 +140,7 @@
     { "type": "text", "id": "explore_label", "label": "Second button", "default": "Explore more", "info": "Opens the collection above, or the product's own category." },
     { "type": "header", "content": "With no products" },
     { "type": "paragraph", "content": "While no products are published to the Online Store, the row is replaced by a Coming soon title, its buttons (add them as blocks: Coming soon button) and this video, in YouTube's own player." },
-    { "type": "text", "id": "soon_title", "label": "Title", "default": "BUSH RIDING GEAR COMING SOON", "info": "Set large and in capitals. Leave empty to hide." },
+    { "type": "text", "id": "soon_title", "label": "Title", "default": "BUSH RIDING GEAR LAUNCH EARLY 2027", "info": "Set large and in capitals. Leave empty to hide." },
     { "type": "text", "id": "soon_text", "label": "Line under it", "info": "Optional." },
     { "type": "video_url", "id": "empty_video", "label": "YouTube video", "accept": ["youtube"] },
     { "type": "text", "id": "empty_title", "label": "Video title", "default": "Bush Riding", "info": "Read out by screen readers." },
@@ -162,7 +162,16 @@
             { "value": "custom", "label": "Link below" }
           ]
         },
-        { "type": "url", "id": "url", "label": "Link", "info": "Used when Goes to is Link below." }
+        { "type": "url", "id": "url", "label": "Link", "info": "Used when Goes to is Link below." },
+        {
+          "type": "select", "id": "style", "label": "Colour", "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Automatic (first solid, the rest outlined)" },
+            { "value": "solid", "label": "Solid (olive)" },
+            { "value": "flare", "label": "Flare" },
+            { "value": "line", "label": "Outlined" }
+          ]
+        }
       ]
     }
   ],
