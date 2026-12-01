@@ -24,6 +24,14 @@
     assign gf = 'https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Inter:wght@400&display=swap'
   endif
 -%}
+{%- comment -%}
+  theme-check-disable RemoteAsset, AssetPreload
+  These fonts can't come from the Shopify CDN: Inter and Archivo from Google
+  Fonts, the optional Adobe kit from Typekit, and Aktiv Grotesk from our own
+  Worker (map-api …/font/) because the licensed file must never be committed
+  to this public repo. preload_tag only takes theme assets, so the Aktiv
+  preload is a plain link.
+{%- endcomment -%}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{{ gf }}" media="print" onload="this.media='all'">
@@ -42,4 +50,5 @@
       font-display: swap;
     }
   </style>
+{%- comment -%}theme-check-enable RemoteAsset, AssetPreload{%- endcomment -%}
 {%- endif -%}
