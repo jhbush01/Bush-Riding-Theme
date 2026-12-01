@@ -1,19 +1,17 @@
 {%- comment -%}
   Bush Riding header — two deliberately different layouts (CLAUDE.md rule 6).
 
-  Desktop and tablet: an 84px bone bar. Wordmark · Shop · Bush Map · Rides,
-  then local time and weather, Search, Cart (n). Shop, Bush Map and Rides
-  open full-width menus under the bar on click or tap (iPads have no hover)
-  and, with a mouse, on hover; Search opens its overlay the same way. A menu
-  stays while the pointer is over the header or the panel. Without script
-  the nav links are plain links to /collections, the map and the rides page.
+  Desktop and tablet: an 84px bone bar. Wordmark · Shop · Bush Map ·
+  Community · About, then local time and weather, Search, Cart (n). Since Dec 2026
+  the nav links are plain links — no dropdowns (owner's call); only Search
+  opens a panel under the bar (click, tap or hover). Community is the Rides
+  page (Theme settings → Bush Riding → Rides page).
 
   Phone (M01): a 56px bar. Wordmark, then Search · Cart (n). The menu opens
-  from a round button at the bottom right (thumb reach; drag it left) and rises as a sheet
-  from the bottom with the page dimmed; swipe it down or tap the page to
-  close: Shop expanded with its
-  categories, Bush Map and Rides expanding the same way, About, and local
-  time, weather and currency at its foot.
+  from the round mist button and rises as a sheet from the bottom with the
+  page dimmed; swipe it down or tap the page to close: Shop, Bush Map,
+  Community, About and Cart as plain rows, then local time, weather and
+  currency at its foot.
 
   Time, weather, routes and the ride are filled by alpine.js; each piece stays
   hidden until it has something true to say.
@@ -30,9 +28,6 @@
   endcapture
   capture map_url
     render 'alp-link', to: 'map'
-  endcapture
-  capture submit_url
-    render 'alp-link', to: 'submit'
   endcapture
   capture api_url
     render 'alp-link', to: 'api'
@@ -83,36 +78,16 @@
     </a>
 
     <nav class="alp-hd__nav alp-d" aria-label="Primary">
-      {%- comment -%} Shop opens its dropdown only when it's switched on (header settings); while there's one product it's a plain link. {%- endcomment -%}
-      {%- if section.settings.shop_menu -%}
-      <a
-        class="alp-hd__link{% if here == 'shop' %} is-on{% endif %}"
-        href="{{ shop_url }}"
-        data-alp-toggle="alp-shopmenu"
-        data-alp-hover
-        aria-expanded="false"
-        aria-controls="alp-shopmenu"
-      >Shop</a>
-      {%- else -%}
-      <a class="alp-hd__link" href="{{ shop_url }}"{% if here == 'shop' %} aria-current="page"{% endif %}>Shop</a>
+      {%- comment -%}
+        Plain links, no dropdowns (owner, Dec 2026): only Search opens a
+        panel. Rides is called Community in the bar.
+      {%- endcomment -%}
+      <a class="alp-hd__link{% if here == 'shop' %} is-on{% endif %}" href="{{ shop_url }}"{% if here == 'shop' %} aria-current="page"{% endif %}>Shop</a>
+      <a class="alp-hd__link{% if here == 'map' %} is-on{% endif %}" href="{{ map_url }}"{% if here == 'map' %} aria-current="page"{% endif %}>Bush Map</a>
+      <a class="alp-hd__link{% if here == 'rides' %} is-on{% endif %}" href="{{ rides_url }}"{% if here == 'rides' %} aria-current="page"{% endif %}>Community</a>
+      {%- if about_url != blank -%}
+        <a class="alp-hd__link{% if here == 'about' %} is-on{% endif %}" href="{{ about_url }}"{% if here == 'about' %} aria-current="page"{% endif %}>About</a>
       {%- endif -%}
-      <a
-        class="alp-hd__link{% if here == 'map' %} is-on{% endif %}"
-        href="{{ map_url }}"
-        data-alp-toggle="alp-mapmenu"
-        data-alp-hover
-        aria-expanded="false"
-        aria-controls="alp-mapmenu"
-      >Bush Map</a>
-      <a
-        class="alp-hd__link{% if here == 'rides' %} is-on{% endif %}"
-        href="{{ rides_url }}"
-        data-alp-toggle="alp-ridesmenu"
-        data-alp-hover
-        aria-expanded="false"
-        aria-controls="alp-ridesmenu"
-        {% if here == 'rides' %}aria-current="page"{% endif %}
-      >Rides</a>
     </nav>
 
     <span class="alp-hd__spacer"></span>
@@ -145,59 +120,6 @@
   </div>
 
   {%- comment -%}
-    ── Nav menus (desktop and tablet): Shop, Bush Map, Rides ─────────────
-    Full-width panels under the bar, one pattern for all three: bold main
-    links, then labelled columns, one photo at the right (header settings).
-    Tapping or clicking a nav link opens its panel — it doesn't navigate —
-    so iPads, which have no hover, get the menu too; a mouse also opens it
-    on hover. The pages themselves are the first link in each panel.
-  {%- endcomment -%}
-  {%- liquid
-    assign sp = section.settings.shop_product
-    if sp == blank
-      assign sp = collections['bush-riding-launch'].products.first | default: collections.all.products.first
-    endif
-    assign life_url = section.settings.shop_image_link.url | default: shop_url
-    capture size_url
-      render 'alp-link', to: 'size_guide'
-    endcapture
-    capture mega_collections
-      render 'alp-shop-links', variant: 'collections'
-    endcapture
-  -%}
-  <div class="alp-mega alp-d" id="alp-shopmenu" data-alp-panel hidden>
-    <nav class="alp-mega__cols" aria-label="Shop">
-      <div class="alp-mega__col alp-mega__col--lead">
-        <a class="alp-mega__lead" href="{{ shop_url }}">Shop all</a>
-        {{ mega_collections }}
-      </div>
-      <div class="alp-mega__col">
-        <p class="alp-mega__head">Kit</p>
-        {%- render 'alp-shop-links', variant: 'types' -%}
-      </div>
-      <div class="alp-mega__col">
-        <p class="alp-mega__head">Help</p>
-        {%- if size_url != blank -%}<a class="alp-cats__item" href="{{ size_url }}">Size guide</a>{%- endif -%}
-        {%- if shop.shipping_policy != blank -%}<a class="alp-cats__item" href="{{ shop.shipping_policy.url }}">Shipping</a>{%- endif -%}
-        {%- if shop.refund_policy != blank -%}<a class="alp-cats__item" href="{{ shop.refund_policy.url }}">Returns</a>{%- endif -%}
-        {%- if pages['contact'] != blank -%}
-          <a class="alp-cats__item" href="{{ pages['contact'].url }}">Contact us</a>
-        {%- elsif shop.email != blank -%}
-          <a class="alp-cats__item" href="mailto:{{ shop.email }}">Contact us</a>
-        {%- endif -%}
-      </div>
-    </nav>
-    {%- if section.settings.shop_image != blank -%}
-      <a class="alp-mega__photo" href="{{ life_url }}" tabindex="-1">
-        {{ section.settings.shop_image | image_url: width: 800 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '400, 600, 800', sizes: '280px', alt: '' }}
-        {%- if section.settings.shop_image_label != blank -%}
-          <span class="alp-mega__label">{{ section.settings.shop_image_label | escape }}</span>
-        {%- endif -%}
-      </a>
-    {%- endif -%}
-  </div>
-
-  {%- comment -%}
     ── Search panel (desktop and phone) ──────────────────────────────────
     An overlay under the bar, not a page — on a phone it fills the screen
     below the bar. Before typing: Most popular — the
@@ -206,6 +128,12 @@
     section, so prices are Liquid's), routes and rides from the map feeds.
     Enter goes to the full /search page.
   {%- endcomment -%}
+  {%- liquid
+    assign sp = section.settings.shop_product
+    if sp == blank
+      assign sp = collections['bush-riding-launch'].products.first | default: collections.all.products.first
+    endif
+  -%}
   <div class="alp-searchmenu" id="alp-searchmenu" data-alp-panel hidden>
     <form class="alp-search__form alp-searchmenu__form" action="{{ routes.search_url }}" method="get" role="search">
       <label class="alp-vh" for="AlpSearchMenu">Search</label>
@@ -243,122 +171,15 @@
     </div>
   </div>
 
-  {%- comment -%} Bush Map: the map and its pages, then routes near us (alpine.js). {%- endcomment -%}
-  <div class="alp-mega alp-d" id="alp-mapmenu" data-alp-panel hidden>
-    <nav class="alp-mega__cols" aria-label="Bush Map">
-      <div class="alp-mega__col alp-mega__col--lead">
-        <a class="alp-pill" href="{{ map_url }}">Open the map <span aria-hidden="true">→</span></a>
-        <a class="alp-cats__item" href="{{ map_url }}/routes/">Every route</a>
-        <a class="alp-cats__item" href="{{ map_url }}/events/">Events</a>
-        <a class="alp-cats__item" href="{{ submit_url }}">Submit a route</a>
-        {%- if bush_map_url != blank and bush_map_url != map_url -%}<a class="alp-cats__item" href="{{ bush_map_url }}">About Bush Map™</a>{%- endif -%}
-      </div>
-      <div class="alp-mega__col alp-mega__col--wide">
-        <p class="alp-mega__head">Near you<span data-alp-near-label>{% if settings.alp_near_region != blank %} · {{ settings.alp_near_region | escape }}{% endif %}</span></p>
-        <div class="alp-dd__list" data-alp-near-list><span class="alp-dd__quiet">Finding routes…</span></div>
-      </div>
-    </nav>
-    {%- if section.settings.map_image != blank -%}
-      <a class="alp-mega__photo" href="{{ map_url }}" tabindex="-1">
-        {{ section.settings.map_image | image_url: width: 800 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '400, 600, 800', sizes: '280px', alt: '' }}
-      </a>
-    {%- endif -%}
-  </div>
-
-  {%- comment -%}
-    Rides — taller than the other two, to pull the eye: the rides page and
-    Strava, the next rides (alpine.js), and at the right the three newest
-    Ride Journal posts with their cover photos. The journal is the blog the
-    Rides page reads (journal, else the store's first blog). With no posts
-    yet, the Rides photo from the header settings shows instead.
-  {%- endcomment -%}
-  {%- liquid
-    assign jblog = blogs['journal']
-    if jblog == blank or jblog.handle == blank
-      for b in blogs
-        assign jblog = b
-        break
-      endfor
-    endif
-    assign jcount = 0
-    if jblog != blank and jblog.handle != blank
-      assign jcount = jblog.articles_count
-    endif
-  -%}
-  <div class="alp-mega alp-mega--rides alp-d" id="alp-ridesmenu" data-alp-panel hidden>
-    <nav class="alp-mega__cols" aria-label="Rides">
-      <div class="alp-mega__col alp-mega__col--lead">
-        <a class="alp-mega__lead" href="{{ rides_url }}">Upcoming Bush Rides</a>
-        <a class="alp-mega__lead" href="{% if jcount > 0 %}{{ jblog.url }}{% else %}{{ rides_url }}{% endif %}">Ride Journal</a>
-        {%- if settings.alp_strava_url != blank -%}
-          <a class="alp-mega__lead" href="{{ settings.alp_strava_url }}" target="_blank" rel="noopener">Bush Riding Strava Club</a>
-        {%- endif -%}
-      </div>
-      <div class="alp-mega__col">
-        <p class="alp-mega__head">Upcoming Bush Rides</p>
-        <div class="alp-dd__list" data-alp-rides-list><span class="alp-dd__quiet">Finding rides…</span></div>
-      </div>
-    </nav>
-    {%- if jcount > 0 -%}
-      <div class="alp-mega__journal">
-        <p class="alp-mega__head"><a href="{{ jblog.url }}">Ride Journal</a></p>
-        <div class="alp-mega__posts">
-          {%- for a in jblog.articles limit: 3 -%}
-            <a class="alp-mega__post" href="{{ a.url }}">
-              <span class="alp-mega__postimg">
-                {%- if a.image != blank -%}
-                  {{ a.image | image_url: width: 600 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '300, 450, 600', sizes: '240px', alt: '' }}
-                {%- endif -%}
-              </span>
-              <span class="alp-mega__postdate">{{ a.published_at | date: '%-d %B %Y' }}</span>
-              <span class="alp-mega__posttitle">{{ a.title | escape }}</span>
-            </a>
-          {%- endfor -%}
-        </div>
-      </div>
-    {%- elsif section.settings.rides_image != blank -%}
-      <a class="alp-mega__photo" href="{{ rides_url }}" tabindex="-1">
-        {{ section.settings.rides_image | image_url: width: 800 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '400, 600, 800', sizes: '280px', alt: '' }}
-      </a>
-    {%- endif -%}
-  </div>
-
   {%- comment -%} ── M01 · Menu sheet (phones) ────────────────────────────── {%- endcomment -%}
   <div class="alp-menu alp-m" id="alp-menu" data-alp-panel data-alp-swipe-close hidden>
     <span class="alp-menu__grab" aria-hidden="true"></span>
     <nav class="alp-menu__nav" aria-label="Menu">
-      {%- if section.settings.shop_menu -%}
-      <details class="alp-menu__group">
-        <summary class="alp-menu__row">Shop <span class="alp-menu__pm" aria-hidden="true"></span></summary>
-        <div class="alp-menu__sub alp-cats">
-          {%- render 'alp-shop-links', variant: 'list', menu_link: true -%}
-        </div>
-      </details>
-      {%- else -%}
       <a class="alp-menu__row" href="{{ shop_url }}" data-alp-close>Shop</a>
-      {%- endif -%}
-      <details class="alp-menu__group">
-        <summary class="alp-menu__row">Bush Map <span class="alp-menu__pm" aria-hidden="true"></span></summary>
-        <div class="alp-menu__sub alp-cats">
-          <a class="alp-pill" href="{{ map_url }}" data-alp-close>Open the map <span aria-hidden="true">→</span></a>
-          <a class="alp-cats__item" href="{{ map_url }}/routes/" data-alp-close>Every route</a>
-          <a class="alp-cats__item" href="{{ map_url }}/events/" data-alp-close>Events</a>
-          <a class="alp-cats__item" href="{{ submit_url }}" data-alp-close>Submit a route</a>
-          {%- if bush_map_url != blank and bush_map_url != map_url -%}<a class="alp-cats__item" href="{{ bush_map_url }}" data-alp-close>About Bush Map™</a>{%- endif -%}
-        </div>
-      </details>
-      <details class="alp-menu__group">
-        <summary class="alp-menu__row">Rides <span class="alp-menu__pm" aria-hidden="true"></span></summary>
-        <div class="alp-menu__sub alp-cats">
-          <a class="alp-cats__item" href="{{ rides_url }}" data-alp-close>Upcoming Bush Rides</a>
-          <a class="alp-cats__item" href="{% if jcount > 0 %}{{ jblog.url }}{% else %}{{ rides_url }}{% endif %}" data-alp-close>Ride Journal</a>
-          {%- if settings.alp_strava_url != blank -%}
-            <a class="alp-cats__item" href="{{ settings.alp_strava_url }}" target="_blank" rel="noopener" data-alp-close>Bush Riding Strava Club</a>
-          {%- endif -%}
-        </div>
-      </details>
+      <a class="alp-menu__row" href="{{ map_url }}" data-alp-close>Bush Map</a>
+      <a class="alp-menu__row" href="{{ rides_url }}" data-alp-close>Community</a>
       {%- if about_url != blank -%}
-        <a class="alp-menu__row" href="{{ about_url }}" data-alp-close>About <span aria-hidden="true">→</span></a>
+        <a class="alp-menu__row" href="{{ about_url }}" data-alp-close>About</a>
       {%- endif -%}
       <a class="alp-menu__row" href="{{ routes.cart_url }}" data-alp-open-cart>Cart <span class="alp-menu__count" data-alp-cart-badge{% if cart.item_count == 0 %} hidden{% endif %}>{% if cart.item_count > 99 %}99+{% else %}{{ cart.item_count }}{% endif %}</span></a>
     </nav>
@@ -382,16 +203,15 @@
   "settings": [
     { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Leave empty to use the olive wordmark that ships with the theme." },
     { "type": "text", "id": "wordmark", "label": "Logo alt text", "default": "Bush Riding™" },
-    { "type": "header", "content": "Shop dropdown (desktop)" },
-    { "type": "checkbox", "id": "shop_menu", "label": "Shop opens a dropdown", "default": false, "info": "Off: Shop goes straight to the products (desktop and phone menu). Switch on once there's more than one product." },
+    { "type": "header", "content": "Search panel" },
     { "type": "product", "id": "shop_product", "label": "Product", "info": "Leads Most popular in the search panel. Leave empty to use the first product in the store." },
-    { "type": "image_picker", "id": "shop_image", "label": "Photo", "info": "Portrait works best. Leave empty for a links-only dropdown." },
-    { "type": "text", "id": "shop_image_label", "label": "Lifestyle caption", "default": "Shorts" },
-    { "type": "collection", "id": "shop_image_link", "label": "Lifestyle photo links to", "info": "Leave empty to go to all products." },
-    { "type": "header", "content": "Bush Map dropdown (desktop)" },
-    { "type": "image_picker", "id": "map_image", "label": "Photo", "info": "Portrait works best. Leave empty for a links-only dropdown." },
-    { "type": "header", "content": "Rides dropdown (desktop)" },
-    { "type": "image_picker", "id": "rides_image", "label": "Photo", "info": "Shown only until the Ride Journal has a post — then its three newest posts take this spot." },
+    { "type": "header", "content": "Not used (the nav has no dropdowns since Dec 2026)" },
+    { "type": "checkbox", "id": "shop_menu", "label": "Shop dropdown (not used)", "default": false },
+    { "type": "image_picker", "id": "shop_image", "label": "Shop dropdown photo (not used)" },
+    { "type": "text", "id": "shop_image_label", "label": "Shop dropdown caption (not used)", "default": "Shorts" },
+    { "type": "collection", "id": "shop_image_link", "label": "Shop dropdown link (not used)" },
+    { "type": "image_picker", "id": "map_image", "label": "Bush Map dropdown photo (not used)" },
+    { "type": "image_picker", "id": "rides_image", "label": "Rides dropdown photo (not used)" },
     { "type": "paragraph", "content": "Pages, map links, time zone and weather are set in Theme settings → Bush Riding." }
   ]
 }

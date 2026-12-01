@@ -1,0 +1,241 @@
+{%- comment -%}
+  Shop card (Sonny reference, Nov 2026): the product photo, edge to edge
+  with its neighbours, fading to a photo of someone wearing it on hover
+  (desktop); name and price under it, left. Used by alp-pcards.
+
+  The photos come from the product's media and their alt text:
+    card photo  – the colour's variant photo, else a photo whose alt text
+                  names the colour, else the first photo — never one marked
+                  "model"
+    hover photo – a photo whose alt text has "model" and the colour (e.g.
+                  "Black, model"), else one with "model" and no other
+                  colour named; a one-colour product without one fades to
+                  its second photo
+
+  product     – required
+  colour      – the colour value this card is for (optional)
+  opt_pos     – that option's position (1–3)
+  all_colours – every colour value, lower case, joined with |
+  loading, sizes, video – as alp-card
+  browse      – true (home page): click ← → (desktop, shown on hover) or
+                swipe (phones) between the colour's photos — the card
+                photo, the model shot, then its other photos (any whose alt
+                text names this colour or no colour, and isn't another
+                colour's variant photo). alpine.js
+{%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign cname = ''
+  if colour != blank
+    assign cname = colour | append: ''
+    assign key = 'option' | append: opt_pos
+    assign of_colour = product.variants | where: key, cname
+    assign v = of_colour | where: 'available' | first
+    if v == blank
+      assign v = of_colour.first
+    endif
+  endif
+  assign ckey = cname | downcase
+  comment
+    Alt texts are matched as whole words, so the colour Dust never matches
+    the word DustGrid. Shopify fills an empty alt text with the product name.
+  endcomment
+  assign ckey_w = ' ' | append: ckey | append: ' '
+  assign others = all_colours | split: '|'
+
+  assign photo = blank
+  if v.featured_media != blank
+    assign a = v.featured_media.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+    unless a contains ' model '
+      assign photo = v.featured_media
+    endunless
+  endif
+  if photo == blank and ckey != ''
+    for m in product.media
+      assign a = m.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+      if a contains ' model '
+        continue
+      endif
+      if a contains ckey_w
+        assign photo = m
+        break
+      endif
+    endfor
+  endif
+  if photo == blank
+    for m in product.media
+      assign a = m.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+      unless a contains ' model '
+        assign photo = m
+        break
+      endunless
+    endfor
+  endif
+  if photo == blank
+    assign photo = product.featured_media
+  endif
+
+  assign hover = blank
+  for m in product.media
+    assign a = m.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+    if a contains ' model '
+      if ckey == '' or a contains ckey_w
+        assign hover = m
+        break
+      endif
+    endif
+  endfor
+  if hover == blank
+    for m in product.media
+      assign a = m.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+      unless a contains ' model '
+        continue
+      endunless
+      assign names_other = false
+      for c in others
+        assign cw = ' ' | append: c | append: ' '
+        if c != ckey and c != '' and a contains cw
+          assign names_other = true
+        endif
+      endfor
+      unless names_other
+        assign hover = m
+        break
+      endunless
+    endfor
+  endif
+  if hover == blank and ckey == '' and product.media.size > 1
+    assign hover = product.media[1]
+    if hover.id == photo.id
+      assign hover = product.media[0]
+    endif
+  endif
+  if hover.id == photo.id
+    assign hover = blank
+  endif
+
+  assign clip = blank
+  if video
+    for m in product.media
+      if m.media_type == 'video'
+        assign clip = m
+        break
+      endif
+    endfor
+  endif
+  if clip != blank
+    assign hover = blank
+  endif
+
+  assign url = product.url
+  assign name = product.title
+  if cname != ''
+    assign url = v.url
+    assign name = product.title | append: ' – ' | append: cname
+  endif
+  assign img_sizes = sizes | default: '(min-width: 750px) 25vw, 50vw'
+
+  comment
+    Browse: the card photo, the model shot, then the colour's other photos.
+  endcomment
+  assign extra_ids = ''
+  assign slides = 1
+  assign other_vids = ','
+  if browse and ckey != ''
+    for vv in product.variants
+      assign vc = vv[key] | downcase
+      if vc != ckey and vv.featured_media != blank
+        assign other_vids = other_vids | append: vv.featured_media.id | append: ','
+      endif
+    endfor
+  endif
+  if browse
+    if hover != blank
+      assign slides = slides | plus: 1
+    endif
+    for m in product.media
+      if m.media_type != 'image' or m.id == photo.id or m.id == hover.id or slides >= 8
+        continue
+      endif
+      assign mkey = ',' | append: m.id | append: ','
+      if other_vids contains mkey
+        continue
+      endif
+      assign a = m.alt | downcase | replace: ',', ' ' | replace: '-', ' ' | replace: '–', ' ' | replace: '/', ' ' | replace: '.', ' ' | replace: '(', ' ' | replace: ')', ' ' | prepend: ' ' | append: ' '
+      assign keep = true
+      if ckey != ''
+        unless a contains ckey_w
+          for c in others
+            assign cw = ' ' | append: c | append: ' '
+            if c != ckey and c != '' and a contains cw
+              assign keep = false
+            endif
+          endfor
+        endunless
+      endif
+      if keep
+        assign extra_ids = extra_ids | append: m.id | append: ','
+        assign slides = slides | plus: 1
+      endif
+    endfor
+  endif
+-%}
+{%- if browse and slides > 1 -%}
+<div class="alp-pcard alp-pcard--browse" data-alp-card data-alp-browse>
+  <div class="alp-pcard__frame">
+    <a class="alp-pcard__media" href="{{ url }}" tabindex="-1" aria-hidden="true">
+      {%- if photo != blank -%}
+        {{ photo.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide is-on', loading: loading | default: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+      {%- endif -%}
+      {%- if hover != blank -%}
+        {{ hover.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+      {%- endif -%}
+      {%- for m in product.media -%}
+        {%- assign mid = m.id | append: ',' -%}
+        {%- assign mid_key = ',' | append: mid -%}
+        {%- assign hay = ',' | append: extra_ids -%}
+        {%- if hay contains mid_key -%}
+          {{ m.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__slide', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+        {%- endif -%}
+      {%- endfor -%}
+    </a>
+    <button class="alp-pcard__step alp-pcard__step--prev" type="button" data-alp-pcard-step="-1" aria-label="Previous photo of {{ name | escape }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <button class="alp-pcard__step alp-pcard__step--next" type="button" data-alp-pcard-step="1" aria-label="Next photo of {{ name | escape }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <span class="alp-pcard__dots" aria-hidden="true">
+      {%- for k in (1..slides) -%}<span class="alp-pcard__dot{% if forloop.first %} is-on{% endif %}"></span>{%- endfor -%}
+    </span>
+  </div>
+  <p class="alp-pcard__cap">
+    <a class="alp-pcard__name" href="{{ url }}">{{ name | escape }}</a>
+    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</span>
+  </p>
+</div>
+{%- else -%}
+<div class="alp-pcard" data-alp-card>
+  <a class="alp-pcard__media" href="{{ url }}" tabindex="-1" aria-hidden="true">
+    {%- if photo != blank -%}
+      {{ photo.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill', loading: loading | default: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+    {%- endif -%}
+    {%- if hover != blank -%}
+      {{ hover.preview_image | image_url: width: 1200 | image_tag: class: 'alp-fill alp-pcard__hover', loading: 'lazy', fetchpriority: 'low', widths: '400, 600, 800, 1000, 1200', sizes: img_sizes, alt: '' }}
+    {%- endif -%}
+    {%- if clip != blank -%}
+      {{ clip | video_tag: class: 'alp-fill alp-card__video', autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'metadata', image_size: '800x' }}
+    {%- endif -%}
+  </a>
+  {%- if clip != blank -%}
+    <button class="alp-card__pause" type="button" data-alp-card-pause aria-pressed="false" aria-label="Pause video">
+      <svg class="alp-card__pause-on" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>
+      <svg class="alp-card__pause-off" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1l8 5-8 5z"/></svg>
+    </button>
+  {%- endif -%}
+  <p class="alp-pcard__cap">
+    <a class="alp-pcard__name" href="{{ url }}">{{ name | escape }}</a>
+    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</span>
+  </p>
+</div>
+{%- endif -%}

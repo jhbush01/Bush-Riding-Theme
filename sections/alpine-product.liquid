@@ -99,11 +99,22 @@
                 {%- comment -%}
                   Shopify fills an empty alt text with the product's name, so a
                   caption that just repeats the name isn't a caption: skip it.
+                  Nor are the shop cards' photo labels (alp-pcard): an alt text
+                  that is just a colour ("Black") or marks a model shot
+                  ("Black, model").
                 {%- endcomment -%}
                 {%- assign cap = m.alt | strip -%}
                 {%- assign cap_key = cap | downcase -%}
                 {%- assign name_key = product.title | strip | downcase -%}
-                {%- if section.settings.alt_captions and cap != blank and cap_key != name_key -%}
+                {%- assign is_label = false -%}
+                {%- if cap_key == name_key or cap_key contains 'model' -%}{%- assign is_label = true -%}{%- endif -%}
+                {%- for o in product.options_with_values -%}
+                  {%- for ov in o.values -%}
+                    {%- assign ovk = ov | downcase -%}
+                    {%- if cap_key == ovk -%}{%- assign is_label = true -%}{%- endif -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+                {%- if section.settings.alt_captions and cap != blank and is_label == false -%}
                   <figcaption class="alp-pdp__cap">{{ cap | escape }}</figcaption>
                 {%- endif -%}
               </figure>

@@ -77,7 +77,11 @@ most of the work — text and icon as support. Show, don't tell.
   tokens (the prefix is historical). Shared config — Rides /
   About / Bush Map pages, map API, time zone, weather, Strava — is in
   Theme settings → Bush Riding, read through `snippets/alp-link.liquid`.
-  The shop menu is built from Shopify itself (`snippets/alp-shop-links`):
+  The header nav is plain links — Shop, Bush Map, Community (the Rides
+  page; "Rides" was renamed Community in Dec 2026) — no dropdown menus on
+  desktop or in the phone menu (owner, Dec 2026); only Search opens a
+  panel. The shop menu snippet (`snippets/alp-shop-links`) is built from
+  Shopify itself:
   product Types first (Shorts → its url_for_type page), then collections.
   A collection whose handle matches a Type (`shorts` for Shorts) stands in
   for that Type everywhere — that is how a Type gets Shopify's filters,
@@ -85,7 +89,14 @@ most of the work — text and icon as support. Show, don't tell.
   The collection page (`sections/alpine-catalogue.liquid`, Nov 2026, after
   the Aritzia page the owner chose as the reference): name + count, the
   categories as photo tiles (`snippets/alp-cat-tiles`), Size / Colour /
-  All filters buttons, then products on the first screen; the first card
+  All filters buttons, then products on the first screen as shop cards
+  (`snippets/alp-pcards` → `alp-pcard`, Sonny reference, Nov 2026 — also
+  the home product row): one card per colour, four across edge to edge
+  (2×2 on phones), 5:6 photo fading to a model shot on hover; on the
+  home page ← → arrows (swipe on phones) step through the colour's
+  photos, as on the Sonny shop. The card
+  photo and hover photo are picked by media alt text — "Black" for the
+  colour's product shot, "Black, model" for its model shot; the first card
   plays the product's video if it has one; the Story block (photo + words)
   sits in the grid after the 8th product, or after the last while there
   are fewer. Nothing tall goes above the products. Type headings only
@@ -96,8 +107,13 @@ most of the work — text and icon as support. Show, don't tell.
   products. There is no shop landing
   page — the header's Shop dropdown is it.
   Pages need no template choice: the default `page.json` carries the About,
-  Rides and Bush Map layouts, each shown only for its page handle (`about`,
-  `rides`, `bush-map`). The blog template is the Rides layout too, so Rides
+  Rides, Bush Map and Contact layouts, each shown only for its page handle
+  (`about`, `rides`, `bush-map`, `contact`). About (Dec 2026) follows the
+  Sonny "Our story" page: big centred title, then Row blocks — a square
+  photo beside centred words, swapping sides — every word editable in the
+  theme editor. A full-colour About was tried and rejected; keep it
+  simple. Contact (Nov 2026)
+  is olive / bone / mist with Shopify's contact form, every word a setting. The blog template is the Rides layout too, so Rides
   works before a rides page exists.
   The product page (`sections/alpine-product.liquid`, Satisfy reference
   layout) reads product metafields in the `custom` namespace — statement,
@@ -111,7 +127,7 @@ most of the work — text and icon as support. Show, don't tell.
   Checkout in the drawer (desktop). Quick add on product cards was removed
   in Oct 2026 at the owner's request (too glitchy) — cards link to the
   product page. Don't add steps to the product-page path. Dawn's own sections remain
-  only for accounts, policies, contact and the password page (`main-waitlist`
+  only for accounts, policies and the password page (`main-waitlist`
   + `assets/waitlist.css`).
 - **`map/`** — bushridingmap.com… now **map.bushriding.cc**: static MapLibre
   routes map deployed by Cloudflare Pages (output dir `map`), plus Pages

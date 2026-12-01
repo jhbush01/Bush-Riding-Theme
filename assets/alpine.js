@@ -177,17 +177,12 @@
     else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  /* Shop, Bush Map, Rides and Search open on hover (desktop) and stay open while the
-     pointer is anywhere over the header or the open panel; leaving both
-     closes it. Search is the exception once it's in use — with the field
-     focused or holding text it stays until Escape, the scrim, or a click
-     elsewhere, so a stray mouse doesn't throw away what was typed. */
+  /* Search (the one panel the nav opens) opens on hover or click (desktop)
+     and stays open while the pointer is anywhere over the header or the
+     panel; moving off both closes it, even with the field in use (owner,
+     Dec 2026). Whatever was typed stays in the field for next time. */
   var hoverT = null;
   var hoverOpenedAt = 0;
-  function searchInUse() {
-    var f = $('#alp-searchmenu [data-alp-live-search]');
-    return !!f && (document.activeElement === f || f.value.trim() !== '');
-  }
   document.addEventListener('mouseover', function (e) {
     if (!DESKTOP.matches) return;
     var btn = e.target.closest('[data-alp-hover]');
@@ -201,7 +196,6 @@
     var open = openId && document.getElementById(openId);
     if (!open || !open.closest('[data-alp-header]') || openId === 'alp-menu') return;
     if (e.target.closest('[data-alp-header]')) { clearTimeout(hoverT); return; }
-    if (openId === 'alp-searchmenu' && searchInUse()) return;
     /* Off the header and its menu: gone at once. */
     clearTimeout(hoverT);
     closePanel(true);
@@ -219,7 +213,6 @@
     if (!DESKTOP.matches || !openId || openId === 'alp-menu') return;
     var open = document.getElementById(openId);
     if (!open || !open.closest('[data-alp-header]')) return;
-    if (openId === 'alp-searchmenu' && searchInUse()) return;
     clearTimeout(hoverT);
     closePanel(true);
   });
@@ -754,6 +747,66 @@
     groups.forEach(function (d) { d.open = d === g; });
     setTimeout(function () { if (g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); }, 60);
   });
+
+  /* ── Shop cards: step through a colour's photos (home) ──
+     Hover (desktop) shows the model shot and the arrows; the arrows step,
+     wrapping round; leaving the card goes back to the first photo. On a
+     phone a sideways swipe steps instead, and the tap that ends a swipe
+     doesn't open the product. */
+  var CARD_HOVER = window.matchMedia('(hover: hover) and (min-width: 750px)');
+  function pcardGo(card, to) {
+    var slides = $$('.alp-pcard__slide', card);
+    if (slides.length < 2) return;
+    var n = slides.length, i = ((to % n) + n) % n;
+    slides.forEach(function (sl, k) {
+      if (k === i && sl.getAttribute('loading') === 'lazy') sl.setAttribute('loading', 'eager');
+      sl.classList.toggle('is-on', k === i);
+    });
+    $$('.alp-pcard__dot', card).forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    card._alpI = i;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-alp-pcard-step]');
+    if (b) {
+      e.preventDefault();
+      var card = b.closest('[data-alp-browse]');
+      if (card) pcardGo(card, (card._alpI || 0) + parseInt(b.getAttribute('data-alp-pcard-step'), 10));
+      return;
+    }
+    var media = e.target.closest('[data-alp-browse] .alp-pcard__media');
+    if (media) {
+      var c = media.closest('[data-alp-browse]');
+      if (c._alpSwiped && Date.now() - c._alpSwiped < 400) e.preventDefault();
+    }
+  });
+  document.addEventListener('mouseover', function (e) {
+    if (!CARD_HOVER.matches) return;
+    var card = e.target.closest && e.target.closest('[data-alp-browse]');
+    if (!card || card._alpIn) return;
+    card._alpIn = true;
+    if (!card._alpI) pcardGo(card, 1);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var card = e.target.closest && e.target.closest('[data-alp-browse]');
+    if (!card || !card._alpIn || (e.relatedTarget && card.contains(e.relatedTarget))) return;
+    card._alpIn = false;
+    pcardGo(card, 0);
+  });
+  var swipe = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    var media = e.target.closest && e.target.closest('[data-alp-browse] .alp-pcard__media');
+    swipe = media ? { card: media.closest('[data-alp-browse]'), x: e.clientX, y: e.clientY } : null;
+  }, { passive: true });
+  document.addEventListener('pointerup', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, card = swipe.card;
+    swipe = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    pcardGo(card, (card._alpI || 0) + (dx < 0 ? 1 : -1));
+    card._alpSwiped = Date.now();
+  }, { passive: true });
+  document.addEventListener('pointercancel', function () { swipe = null; });
 
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
@@ -1378,7 +1431,7 @@
   /* ── Header over the opening photo: clear until the photo has gone up
      behind it, then the bone bar (body.alp-hd-solid). The clear look itself
      is CSS (alpine.css), so there's no flash before this runs. */
-  var HERO_SEL = '.alp-hero, .alp-cat > .alp-intro:not(.alp-intro--plain)';
+  var HERO_SEL = '.alp-hero';
   var heroTick = false;
   /* Same test as the script at the end of <main> (layout/theme.liquid), run
      again when the theme editor adds, moves or removes a section. */

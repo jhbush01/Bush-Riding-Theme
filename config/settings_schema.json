@@ -153,6 +153,13 @@
       },
       {
         "type": "text",
+        "id": "alp_contact_email",
+        "label": "Contact email",
+        "default": "hello@bushriding.cc",
+        "info": "Shown on Contact, in the footer and the help strip. Contact form messages still go to the store email in Settings → Store details."
+      },
+      {
+        "type": "text",
         "id": "alp_instagram_url",
         "label": "Instagram",
         "default": "https://www.instagram.com/bushriding"
