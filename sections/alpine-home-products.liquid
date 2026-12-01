@@ -9,6 +9,13 @@
   screen) with the name, price, colours, the product's statement and two
   buttons beside it on desktop, under it on phones. Shop now opens the
   product page (size, then Buy now); Explore more opens the collection.
+
+  No products published: the launch title (BUSH RIDING GEAR LAUNCH EARLY
+  2027) and buttons to the rest of Bush Riding (snippets/alp-gear-soon; the
+  buttons are the section's blocks), then a YouTube video (set in the
+  section) in YouTube's own player with a little white
+  round it (snippets/alp-yt). Both go by themselves once a product is
+  published.
 {%- endcomment -%}
 {%- liquid
   assign source = section.settings.collection | default: collections.all
@@ -27,8 +34,25 @@
     endfor
     assign cards = cards | plus: pc
   endfor
+  assign yt = section.settings.empty_video
+  assign show_video = false
+  if yt != blank and yt.type == 'youtube'
+    if cards == 0 or section.settings.empty_always
+      assign show_video = true
+    endif
+  endif
 -%}
-{%- if cards == 1 -%}
+{%- if cards == 0 -%}
+  {%- render 'alp-gear-soon', title: section.settings.soon_title, text: section.settings.soon_text, blocks: section.blocks -%}
+{%- endif -%}
+{%- if show_video -%}
+  <section class="alp alp-prow alp-prow--video">
+    {%- render 'alp-yt', video: yt, title: section.settings.empty_title -%}
+  </section>
+{%- endif -%}
+{%- if cards == 0 and show_video -%}
+  {%- comment -%} No products: the video above stands in for the row. {%- endcomment -%}
+{%- elsif cards == 1 -%}
   {%- liquid
     assign p = source.products.first
     assign photo = p.featured_media.preview_image
@@ -113,8 +137,45 @@
     { "type": "header", "content": "With one product" },
     { "type": "paragraph", "content": "A single product shows as a feature: the photo with its name, price and two buttons beside it. The line under the price is the product's statement (custom.statement metafield)." },
     { "type": "text", "id": "shop_label", "label": "Product button", "default": "Shop now" },
-    { "type": "text", "id": "explore_label", "label": "Second button", "default": "Explore more", "info": "Opens the collection above, or the product's own category." }
+    { "type": "text", "id": "explore_label", "label": "Second button", "default": "Explore more", "info": "Opens the collection above, or the product's own category." },
+    { "type": "header", "content": "With no products" },
+    { "type": "paragraph", "content": "While no products are published to the Online Store, the row is replaced by a Coming soon title, its buttons (add them as blocks: Coming soon button) and this video, in YouTube's own player." },
+    { "type": "text", "id": "soon_title", "label": "Title", "default": "BUSH RIDING GEAR LAUNCH EARLY 2027", "info": "Set large and in capitals. Leave empty to hide." },
+    { "type": "text", "id": "soon_text", "label": "Line under it", "info": "Optional." },
+    { "type": "video_url", "id": "empty_video", "label": "YouTube video", "accept": ["youtube"] },
+    { "type": "text", "id": "empty_title", "label": "Video title", "default": "Bush Riding", "info": "Read out by screen readers." },
+    { "type": "checkbox", "id": "empty_always", "label": "Show the video with products too", "default": false, "info": "Puts it above the products, e.g. to check how it looks before unpublishing them." }
   ],
+  "blocks": [
+    {
+      "type": "soon_link",
+      "name": "Coming soon button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Bush Map" },
+        {
+          "type": "select", "id": "to", "label": "Goes to", "default": "map",
+          "options": [
+            { "value": "map", "label": "The Bush Map site" },
+            { "value": "rides", "label": "Upcoming rides (Community)" },
+            { "value": "about", "label": "About page" },
+            { "value": "bush_map", "label": "Bush Map page on this store" },
+            { "value": "custom", "label": "Link below" }
+          ]
+        },
+        { "type": "url", "id": "url", "label": "Link", "info": "Used when Goes to is Link below." },
+        {
+          "type": "select", "id": "style", "label": "Colour", "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Automatic (first solid, the rest outlined)" },
+            { "value": "solid", "label": "Solid (olive)" },
+            { "value": "flare", "label": "Flare" },
+            { "value": "line", "label": "Outlined" }
+          ]
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
   "presets": [{ "name": "Product row" }]
 }
 {% endschema %}

@@ -690,6 +690,31 @@ div.alp-scrim[hidden] { display: none; }
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
 .alp-prow:has(> .alp-pgrid) { padding: 0; }
+/* …or, with no products, BUSH RIDING GEAR COMING SOON and buttons to the
+   rest of Bush Riding (snippets/alp-gear-soon — here and on the Shop page,
+   where it fills the screen; .alp-soon is an empty category's page)… */
+.alp-gsoon { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: clamp(56px, 6vw, 104px) 18px clamp(32px, 3.4vw, 56px); text-align: center; background: #fff; }
+.alp-gsoon__title {
+  margin: 0; font: 600 clamp(44px, 6vw, 96px)/0.95 var(--alp-font-display) !important;
+  letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance;
+}
+.alp-gsoon--page { min-height: calc(100svh - var(--alp-hd, 0px) - 160px); justify-content: center; }
+.alp-gsoon__text { margin: 0; max-width: 46ch; font: 400 17px/1.5 var(--alp-font-ui); }
+.alp-gsoon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.alp-gsoon__actions .alp-btn { min-width: 200px; border-radius: 0; }
+@media (max-width: 749px) {
+  .alp-gsoon__actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
+  .alp-gsoon__actions .alp-btn { min-width: 0; }
+}
+/* …then a YouTube video (snippets/alp-yt) with a little white round it:
+   16:9, never taller than the screen under the header. */
+.alp-prow.alp-prow--video { --alp-yt-pad: clamp(10px, 1.6vw, 24px); padding: var(--alp-yt-pad); background: #fff; }
+.alp-yt {
+  position: relative; aspect-ratio: 16 / 9; margin-inline: auto;
+  width: min(100%, calc((100svh - var(--alp-hd, 0px) - 2 * var(--alp-yt-pad)) * 16 / 9));
+  background: #000; overflow: hidden;
+}
+.alp-yt iframe { border: 0; }
 .alp-prow:has(> .alp-pgrid) .alp-prow__head { padding: 32px clamp(16px, 5vw, 80px) 0; }
 .alp-prow__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
 .alp-prow__title { margin: 0; font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--alp-font-display); }

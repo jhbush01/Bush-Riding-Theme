@@ -1,0 +1,13 @@
+{%- comment -%}
+  A YouTube video in YouTube's own player, so its play button starts it in
+  one click. From YouTube's no-cookie domain, loaded lazily (only as it
+  nears the screen).
+
+  Accepts:
+  - video: {Object} a video_url setting's value (YouTube)
+  - title: {String} the video's name, for screen readers
+{%- endcomment -%}
+{%- assign label = title | default: 'Video' -%}
+<div class="alp-yt">
+  <iframe class="alp-fill" src="https://www.youtube-nocookie.com/embed/{{ video.id | url_encode }}?rel=0&playsinline=1" title="{{ label | escape }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>

@@ -21,16 +21,45 @@
             "tagline": "The most critical component in a riders kit",
             "text": "We want you to want you to want us to want you to look good. \n\nConfused? Yeah, we were too when we tried to find cycling shorts that somewhat resembled our identity as riders that aren't aiming for the podium without sacrificing comfort and performance.\n\nNo one else was doing it, so we did. Hope you don't mind getting checked out as you fly past, for a good reason this time not because your whole package is on show."
           }
+        },
+        "soon_map": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Bush Map",
+            "to": "map",
+            "url": "",
+            "style": "flare"
+          }
+        },
+        "soon_rides": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Upcoming rides",
+            "to": "rides",
+            "url": ""
+          }
+        },
+        "soon_about": {
+          "type": "soon_link",
+          "settings": {
+            "label": "About",
+            "to": "about",
+            "url": ""
+          }
         }
       },
       "block_order": [
-        "intro_YeTmpW"
+        "intro_YeTmpW",
+        "soon_map",
+        "soon_rides",
+        "soon_about"
       ],
       "settings": {
         "lifestyle": "shopify://shop_images/IMG_2124.jpg",
         "group_by_type": true,
         "soon_line": "Coming in the next drop. Leave your email and we'll let you know the day they land.",
-        "codes": "Ultra-lightweight nylon shell: LW\nMoisture-wicking lining: MW\nRear zip pocket: ZP"
+        "codes": "Ultra-lightweight nylon shell: LW\nMoisture-wicking lining: MW\nRear zip pocket: ZP",
+        "gear_title": "BUSH RIDING GEAR LAUNCH EARLY 2027"
       }
     }
   },

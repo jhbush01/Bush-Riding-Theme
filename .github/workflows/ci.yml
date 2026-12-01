@@ -49,7 +49,9 @@ jobs:
   lhci:
     name: Lighthouse (Shopify preview)
     needs: config
-    if: needs.config.outputs.shopify_lighthouse == 'true'
+    # Main only (a merge to production), or started by hand: develop pushes
+    # don't each build a preview theme and audit it.
+    if: needs.config.outputs.shopify_lighthouse == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     continue-on-error: true
     # To post the per-page scores back onto the commit (see "Report").
@@ -167,8 +169,24 @@ jobs:
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
           python3 -c "import json,sys;print(json.dumps({'body': sys.argv[1] + chr(10) + sys.argv[2]}))" "$lock_msg" "$msg" > pr.json
           gh api "repos/$REPO/commits/$SHA/comments" --input pr.json --silent || true
+      # Shopify's action audits a product page and needs one to exist. With
+      # nothing published to the Online Store it can only fail, so it's
+      # skipped, saying so. The public Lighthouse job still measures the
+      # live home page.
+      - name: No products to audit
+        if: steps.product.outputs.handle == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          msg='### Lighthouse (Shopify preview): skipped — no product is published to the Online Store, and the audit needs a product page. The public Lighthouse job still measures the live home page.'
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json,sys;print(json.dumps({'body': sys.argv[1]}))" "$msg" > np.json
+          gh api "repos/$REPO/commits/$SHA/comments" --input np.json --silent || true
       - name: Lighthouse
         id: shopify_lighthouse
+        if: steps.product.outputs.handle != ''
         uses: shopify/lighthouse-ci-action@v1
         with:
           store: ${{ secrets.SHOP_STORE_OS2 }}
@@ -184,7 +202,7 @@ jobs:
       # four scores and each failed assertion, on the step summary AND as a
       # comment on the commit (readable over the API, or on a phone).
       - name: Report
-        if: always()
+        if: always() && steps.product.outputs.handle != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

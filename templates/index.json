@@ -18,7 +18,8 @@
         "wordmark_tone": "bone",
         "tagline": "",
         "button_label": "Shop the kit",
-        "button_link": ""
+        "button_link": "",
+        "soon_button_label": "Our story"
       }
     },
     "products": {
@@ -28,8 +29,43 @@
         "limit": 3,
         "dots": false,
         "heading": "",
-        "link_label": "Shop all"
-      }
+        "link_label": "Shop all",
+        "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
+        "empty_title": "Bush Riding",
+        "soon_title": "BUSH RIDING GEAR LAUNCH EARLY 2027"
+      },
+      "blocks": {
+        "soon_map": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Bush Map",
+            "to": "map",
+            "url": "",
+            "style": "flare"
+          }
+        },
+        "soon_rides": {
+          "type": "soon_link",
+          "settings": {
+            "label": "Upcoming rides",
+            "to": "rides",
+            "url": ""
+          }
+        },
+        "soon_about": {
+          "type": "soon_link",
+          "settings": {
+            "label": "About",
+            "to": "about",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "soon_map",
+        "soon_rides",
+        "soon_about"
+      ]
     },
     "shop": {
       "type": "alpine-home-shop",
