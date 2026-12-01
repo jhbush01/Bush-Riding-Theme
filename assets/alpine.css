@@ -666,6 +666,18 @@ div.alp-scrim[hidden] { display: none; }
 @media (max-width: 749px) {
   .alp-pcard__step { display: none; }
   .alp-pcard__dots { display: flex; }
+  /* Phones: the photos sit side by side and slide, following the finger
+     while it's down (alpine.js sets --alp-i, the photo showing, and
+     --alp-dx, how far the finger has moved), instead of cross-fading. */
+  .alp-pcard--browse .alp-pcard__slide {
+    opacity: 1;
+    transform: translate3d(calc((var(--alp-k, 0) - var(--alp-i, 0)) * 100% + var(--alp-dx, 0px)), 0, 0);
+    transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .alp-pcard--browse.is-dragging .alp-pcard__slide { transition: none; }
+}
+@media (max-width: 749px) and (prefers-reduced-motion: reduce) {
+  .alp-pcard--browse .alp-pcard__slide { transition: none; }
 }
 @media (max-width: 749px) {
   .alp-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

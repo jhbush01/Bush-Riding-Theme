@@ -755,9 +755,11 @@
   /* ── Shop cards: step through a colour's photos (home) ──
      Hover (desktop) shows the model shot and the arrows; the arrows step,
      wrapping round; leaving the card goes back to the first photo. On a
-     phone a sideways swipe steps instead, and the tap that ends a swipe
+     phone the photos slide with the finger, stopping at the first and last
+     (they cross-fade only on desktop), and the tap that ends a swipe
      doesn't open the product. */
   var CARD_HOVER = window.matchMedia('(hover: hover) and (min-width: 750px)');
+  var CARD_PHONE = window.matchMedia('(max-width: 749px)');
   function pcardGo(card, to) {
     var slides = $$('.alp-pcard__slide', card);
     if (slides.length < 2) return;
@@ -767,6 +769,7 @@
       sl.classList.toggle('is-on', k === i);
     });
     $$('.alp-pcard__dot', card).forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    card.style.setProperty('--alp-i', i);
     card._alpI = i;
   }
   document.addEventListener('click', function (e) {
@@ -797,20 +800,52 @@
     pcardGo(card, 0);
   });
   var swipe = null;
+  function swipeLet(s) {
+    s.card.classList.remove('is-dragging');
+    s.card.style.removeProperty('--alp-dx');
+  }
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse') return;
     var media = e.target.closest && e.target.closest('[data-alp-browse] .alp-pcard__media');
-    swipe = media ? { card: media.closest('[data-alp-browse]'), x: e.clientX, y: e.clientY } : null;
+    if (!media) { swipe = null; return; }
+    var card = media.closest('[data-alp-browse]');
+    var slides = $$('.alp-pcard__slide', card), i = card._alpI || 0;
+    swipe = { card: card, x: e.clientX, y: e.clientY, n: slides.length, drag: false };
+    /* The photos either side load now, so a slide never brings in a blank. */
+    [i - 1, i + 1].forEach(function (k) {
+      if (slides[k] && slides[k].getAttribute('loading') === 'lazy') slides[k].setAttribute('loading', 'eager');
+    });
+  }, { passive: true });
+  document.addEventListener('pointermove', function (e) {
+    if (!swipe || !CARD_PHONE.matches) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.drag) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      swipe.drag = true;
+      swipe.card.classList.add('is-dragging');
+    }
+    var i = swipe.card._alpI || 0;
+    if ((i === 0 && dx > 0) || (i === swipe.n - 1 && dx < 0)) dx = dx / 3; // give at the ends
+    swipe.card.style.setProperty('--alp-dx', dx.toFixed(1) + 'px');
   }, { passive: true });
   document.addEventListener('pointerup', function (e) {
     if (!swipe) return;
-    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, card = swipe.card;
+    var s = swipe, card = s.card, dx = e.clientX - s.x, dy = e.clientY - s.y;
     swipe = null;
-    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    pcardGo(card, (card._alpI || 0) + (dx < 0 ? 1 : -1));
+    swipeLet(s);
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) {
+      if (s.drag) card._alpSwiped = Date.now(); // a short drag springs back; it isn't a tap
+      return;
+    }
+    var to = (card._alpI || 0) + (dx < 0 ? 1 : -1);
+    if (CARD_PHONE.matches) to = Math.max(0, Math.min(s.n - 1, to));
+    pcardGo(card, to);
     card._alpSwiped = Date.now();
   }, { passive: true });
-  document.addEventListener('pointercancel', function () { swipe = null; });
+  document.addEventListener('pointercancel', function () {
+    if (swipe) swipeLet(swipe);
+    swipe = null;
+  });
 
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
