@@ -647,16 +647,16 @@ div.alp-scrim[hidden] { display: none; }
 .alp-pcard__slide.is-on { opacity: 1; }
 .alp-pcard__step {
   position: absolute; top: 50%; z-index: 1; display: grid; place-items: center;
-  width: 38px; height: 38px; margin-top: -19px; padding: 0;
-  background: rgba(60, 60, 56, 0.42); border: 0; border-radius: 50%;
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  color: #fff; cursor: pointer;
-  opacity: 0; transition: opacity 0.2s ease;
+  width: 44px; height: 44px; margin-top: -22px; padding: 0;
+  background: none; border: 0; color: var(--alp-flare); cursor: pointer;
+  filter: drop-shadow(0 0 1px rgba(47, 47, 38, 0.9)) drop-shadow(0 1px 3px rgba(47, 47, 38, 0.55));
+  opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.alp-pcard__step--prev { left: 12px; }
-.alp-pcard__step--next { right: 12px; }
-.alp-pcard__step:hover { background: rgba(60, 60, 56, 0.6); }
-.alp-pcard__step:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 2px; }
+.alp-pcard__step--prev { left: 6px; }
+.alp-pcard__step--next { right: 6px; }
+.alp-pcard__step--prev:hover { transform: translateX(-2px); }
+.alp-pcard__step--next:hover { transform: translateX(2px); }
+.alp-pcard__step:focus-visible { opacity: 1; outline: 2px solid var(--alp-flare); outline-offset: 2px; }
 @media (hover: hover) and (min-width: 750px) {
   .alp-pcard--browse:hover .alp-pcard__step { opacity: 1; }
 }
@@ -677,8 +677,8 @@ div.alp-scrim[hidden] { display: none; }
 
 /* Home product row */
 .alp-prow { padding: clamp(56px, 7vw, 120px) clamp(16px, 5vw, 80px); }
-.alp-prow:has(> .alp-pgrid) { padding-left: 0; padding-right: 0; }
-.alp-prow:has(> .alp-pgrid) .alp-prow__head { padding: 0 clamp(16px, 5vw, 80px); }
+.alp-prow:has(> .alp-pgrid) { padding: 0; }
+.alp-prow:has(> .alp-pgrid) .alp-prow__head { padding: 32px clamp(16px, 5vw, 80px) 0; }
 .alp-prow__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
 .alp-prow__title { margin: 0; font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--alp-font-display); }
 .alp-prow__all { font: 600 14px/1 var(--alp-font-display); text-decoration: underline; text-underline-offset: 4px; }
@@ -1481,6 +1481,10 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-about__row--flip .alp-about__img { order: 2; }
 .alp-about__head { margin: 0; font: 600 clamp(24px, 2vw, 34px)/1.1 var(--alp-font-display) !important; letter-spacing: 0.01em; text-transform: uppercase; }
 .alp-about__body { display: flex; flex-direction: column; gap: 14px; font: 17px/1.5 var(--alp-font-ui); }
+/* Poem: lines, blank lines and indents exactly as typed (pre-wrap). The
+   poem sits centred as a block, its lines aligned left inside it, so an
+   indent reads as an indent. */
+.alp-about__poem { align-self: center; margin: 0; max-width: 100%; white-space: pre-wrap; text-align: left; font: 17px/1.7 var(--alp-font-ui); }
 .alp-about__body p { margin: 0; }
 .alp-about__close { margin-top: 6px; }
 @media (max-width: 749px) {
@@ -1492,7 +1496,7 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   .alp-about__row--flip .alp-about__img { order: 0; }
   .alp-about__text { width: 100%; gap: 12px; }
   .alp-about__head { font-size: 24px !important; }
-  .alp-about__body { font-size: 16px; }
+  .alp-about__body, .alp-about__poem { font-size: 16px; }
 }
 
 /* Contact — Nov 2026, full colour: olive panel beside the form on bone,
