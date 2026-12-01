@@ -135,14 +135,18 @@
           photographer). Shopify's own form; tucked away so it never competes
           with the waitlist.
         {%- endcomment -%}
-        <details class="wl__pass"{% if form.errors %} open{% endif %}>
-          <summary>Have the password?</summary>
+        {%- assign pass_wrong = false -%}
+        {%- capture pass_form -%}
           {%- form 'storefront_password', class: 'wl__pass-form' -%}
             <label class="wl__label" for="WaitlistPassword">Password</label>
             <input class="wl__input" id="WaitlistPassword" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
             <button class="wl__pass-go" type="submit">Enter</button>
-            {%- if form.errors -%}<p class="wl__error" role="alert">That password isn't right.</p>{%- endif -%}
+            {%- if form.errors -%}{%- assign pass_wrong = true -%}<p class="wl__error" role="alert">That password isn't right.</p>{%- endif -%}
           {%- endform -%}
+        {%- endcapture -%}
+        <details class="wl__pass"{% if pass_wrong %} open{% endif %}>
+          <summary>Have the password?</summary>
+          {{ pass_form }}
         </details>
       </div>
 
