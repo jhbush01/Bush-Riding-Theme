@@ -213,22 +213,28 @@ html.alp-pointer :focus-visible + * { outline: none !important; }
 }
 
 /* ── Scrolling banner above the header (sections/alpine-marquee) ──────────
-   A flare strip running right to left; the whole strip is one link. While
+   A mist strip running right to left, messages spaced apart with no marks
+   between; the whole strip is one link. While
    it's on the page, --alp-mq (its height) comes off the home photo so the
    waitlist signup stays on the first screen. */
 body:has(.alp-mq) { --alp-mq: 34px; }
 .alp-mq {
   display: block; position: relative; height: var(--alp-mq, 34px); overflow: hidden;
-  background: var(--alp-flare); color: var(--alp-ink); text-decoration: none;
+  /* Mist with bone type (#a7b8b4 / #edecc5, the owner's choice, Dec 2026).
+     Bone is written out: --alp-bg is white on the white ground. 1.7:1, so
+     it reads as texture more than text; the link's own name carries it. */
+  background: var(--alp-mist); color: #edecc5; text-decoration: none;
 }
-.alp-mq--olive { background: var(--alp-ink); color: var(--alp-flare); }
+/* Keeps its colour under the mouse (links elsewhere go khaki). */
+.alp-mq:hover { color: #edecc5; }
+.alp-mq--flare, .alp-mq--flare:hover { background: var(--alp-flare); color: var(--alp-ink); }
+.alp-mq--olive, .alp-mq--olive:hover { background: var(--alp-ink); color: #edecc5; } /* 7.3:1 */
 .alp-mq__track { display: flex; width: max-content; animation: alp-mq var(--alp-mq-dur, 45s) linear infinite; }
 .alp-mq__run { display: flex; flex: none; }
 .alp-mq__item {
-  display: inline-flex; align-items: center; height: var(--alp-mq, 34px);
+  display: inline-flex; align-items: center; height: var(--alp-mq, 34px); padding: 0 36px;
   font: 600 12px/1 var(--alp-font-display); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
 }
-.alp-mq__item::after { content: ''; width: 5px; height: 5px; margin: 0 28px; background: currentColor; transform: rotate(45deg); }
 .alp-mq:focus-visible .alp-mq__track { animation-play-state: paused; }
 @media (hover: hover) {
   .alp-mq:hover .alp-mq__track { animation-play-state: paused; }
@@ -237,8 +243,7 @@ body:has(.alp-mq) { --alp-mq: 34px; }
 @keyframes alp-mq { to { transform: translateX(-50%); } }
 @media (max-width: 749px) {
   body:has(.alp-mq) { --alp-mq: 30px; }
-  .alp-mq__item { font-size: 11px; letter-spacing: 0.12em; }
-  .alp-mq__item::after { margin: 0 20px; }
+  .alp-mq__item { padding: 0 24px; font-size: 11px; letter-spacing: 0.12em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .alp-mq__track { animation: none; }
@@ -1515,6 +1520,8 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-ride__meta { font-size: 14px; color: var(--alp-muted); }
 .alp-ride__body .alp-chip { margin-top: 10px; padding: 8px 18px; }
 .alp-rides__recaps { text-align: center; padding: 0 0 36px; }
+/* Home: alternating tiles (sections/alpine-home-tiles) reuse the recap rows. */
+.alp-tiles__head { text-align: center; padding: 56px 18px 36px; }
 
 .alp-recap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 520px; }
 .alp-recap__photo { position: relative; display: block; overflow: hidden; background: var(--alp-card); }

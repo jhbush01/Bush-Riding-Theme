@@ -1,0 +1,73 @@
+{%- comment -%}
+  Home: alternating tiles (Dec 2026) — the rest of Bush Riding, laid out
+  like the Ride Journal's recaps (the same .alp-recap rows): a photo one
+  side, a small label, title, a line and a link the other, swapping sides
+  each row; photo then words on phones. Each tile is a block: Bush Map,
+  upcoming rides and About to start, every word, photo and link editable.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="alp alp-tiles">
+  {%- if section.settings.heading != blank -%}
+    <h2 class="alp-pagehead__title alp-pagehead__title--caps alp-tiles__head">{{ section.settings.heading | escape }}</h2>
+  {%- endif -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign b = block.settings
+      assign flip = forloop.index0 | modulo: 2
+    -%}
+    {%- capture href -%}{%- if b.to == 'custom' -%}{{ b.url }}{%- else -%}{%- render 'alp-link', to: b.to -%}{%- endif -%}{%- endcapture -%}
+    {%- assign href = href | strip -%}
+    <article class="alp-recap{% if flip == 1 %} alp-recap--flip{% endif %}" {{ block.shopify_attributes }}>
+      {%- if href != blank -%}<a class="alp-recap__photo" href="{{ href }}" tabindex="-1" aria-hidden="true">{%- else -%}<div class="alp-recap__photo">{%- endif -%}
+        {%- if b.image != blank -%}
+          {{ b.image | image_url: width: 1600 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '600, 1000, 1600', sizes: '(min-width: 750px) 50vw, 100vw', alt: '' }}
+        {%- endif -%}
+      {%- if href != blank -%}</a>{%- else -%}</div>{%- endif -%}
+      <div class="alp-recap__text">
+        {%- if b.label != blank -%}<span class="alp-recap__date">{{ b.label | escape }}</span>{%- endif -%}
+        {%- if b.title != blank -%}
+          <h3 class="alp-recap__title">{% if href != blank %}<a href="{{ href }}">{{ b.title | escape }}</a>{% else %}{{ b.title | escape }}{% endif %}</h3>
+        {%- endif -%}
+        {%- if b.text != blank -%}<p class="alp-recap__body">{{ b.text | escape | newline_to_br }}</p>{%- endif -%}
+        {%- if b.link_label != blank and href != blank -%}<a class="alp-recap__read" href="{{ href }}">{{ b.link_label | escape }}</a>{%- endif -%}
+      </div>
+    </article>
+  {%- endfor -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Alternating tiles",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Optional, above the tiles." }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "label", "label": "Small label", "info": "Set small above the title." },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "text", "label": "Text", "info": "A sentence or two." },
+        { "type": "text", "id": "link_label", "label": "Link", "default": "Read more" },
+        {
+          "type": "select", "id": "to", "label": "Goes to", "default": "map",
+          "options": [
+            { "value": "map", "label": "The Bush Map site" },
+            { "value": "rides", "label": "Upcoming rides (Community)" },
+            { "value": "about", "label": "About page" },
+            { "value": "bush_map", "label": "Bush Map page on this store" },
+            { "value": "custom", "label": "Link below" }
+          ]
+        },
+        { "type": "url", "id": "url", "label": "Link address", "info": "Used when Goes to is Link below." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Alternating tiles", "blocks": [{ "type": "tile" }, { "type": "tile" }, { "type": "tile" }] }]
+}
+{% endschema %}

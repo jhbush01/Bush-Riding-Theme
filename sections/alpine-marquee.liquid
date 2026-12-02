@@ -1,8 +1,9 @@
 {%- comment -%}
-  Scrolling banner above the header (Dec 2026): a thin flare strip with a
-  few short messages running right to left, the whole strip one link — by
-  default to the waitlist signup on the home page's photo (#waitlist,
-  alpine.js puts the cursor in it). It pauses under the mouse or keyboard
+  Scrolling banner above the header (Dec 2026): a thin mist strip with a
+  few short messages running right to left, spaced apart with no marks
+  between and no ™ (the rest of the site adds one to Bush Riding). The
+  whole strip is one link, by default to the waitlist signup on the home
+  page's photo (#waitlist; alpine.js puts the cursor in it). It pauses under the mouse or keyboard
   focus, and stands still for people who've asked for less motion.
 
   Shows only while no product is published, unless told otherwise, so it
@@ -35,7 +36,7 @@
 -%}
 {%- if show and msg_count > 0 -%}
 <div class="alp">
-  <a class="alp-mq alp-mq--{{ section.settings.tone }}" href="{{ href }}" style="--alp-mq-dur: {{ section.settings.speed }}s">
+  <a class="alp-mq alp-mq--{{ section.settings.tone }}" href="{{ href }}" data-alp-no-tm style="--alp-mq-dur: {{ section.settings.speed }}s">
     <span class="alp-vh">{{ said | escape }}</span>
     <span class="alp-mq__track" aria-hidden="true">
       {%- comment -%} Two identical runs, each wider than any screen: sliding by one run's width loops without a seam. {%- endcomment -%}
@@ -67,10 +68,11 @@
     { "type": "url", "id": "link", "label": "Link", "info": "Leave empty for the waitlist signup on the home page." },
     { "type": "checkbox", "id": "only_empty", "label": "Only while no product is published", "default": true, "info": "Goes by itself at launch. Untick to keep it after." },
     {
-      "type": "select", "id": "tone", "label": "Colour", "default": "flare",
+      "type": "select", "id": "tone", "label": "Colour", "default": "mist",
       "options": [
-        { "value": "flare", "label": "Flare, olive type" },
-        { "value": "olive", "label": "Olive, flare type" }
+        { "value": "mist", "label": "Mist, bone type" },
+        { "value": "olive", "label": "Olive, bone type (easiest to read)" },
+        { "value": "flare", "label": "Flare, olive type" }
       ]
     },
     { "type": "range", "id": "speed", "label": "Seconds per loop", "min": 20, "max": 90, "step": 5, "default": 45, "info": "Higher is slower." }
