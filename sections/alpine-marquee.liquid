@@ -1,0 +1,82 @@
+{%- comment -%}
+  Scrolling banner above the header (Dec 2026): a thin mist strip with a
+  few short messages running right to left, spaced apart with no marks
+  between and no ™ (the rest of the site adds one to Bush Riding). The
+  whole strip is one link, by default to the waitlist signup on the home
+  page's photo (#waitlist; alpine.js puts the cursor in it). It pauses under the mouse or keyboard
+  focus, and stands still for people who've asked for less motion.
+
+  Shows only while no product is published, unless told otherwise, so it
+  goes by itself at launch like the rest of the coming-soon pieces. While
+  it shows, the home photo is shortened by its height so the signup stays
+  on the first screen.
+{%- endcomment -%}
+{%- liquid
+  assign show = true
+  if section.settings.only_empty and collections.all.products_count > 0
+    assign show = false
+  endif
+  assign said = ''
+  assign msg_count = 0
+  for i in (1..3)
+    assign key = 'msg_' | append: i
+    if section.settings[key] != blank
+      assign msg_count = msg_count | plus: 1
+      if said != ''
+        assign said = said | append: ' — '
+      endif
+      assign said = said | append: section.settings[key]
+    endif
+  endfor
+  assign href = section.settings.link | default: ''
+  if href == ''
+    assign href = routes.root_url | append: '#waitlist'
+    assign href = href | replace: '//#', '/#'
+  endif
+-%}
+{%- if show and msg_count > 0 -%}
+<div class="alp">
+  <a class="alp-mq alp-mq--{{ section.settings.tone }}" href="{{ href }}" data-alp-no-tm style="--alp-mq-dur: {{ section.settings.speed }}s">
+    <span class="alp-vh">{{ said | escape }}</span>
+    <span class="alp-mq__track" aria-hidden="true">
+      {%- comment -%} Two identical runs, each wider than any screen: sliding by one run's width loops without a seam. {%- endcomment -%}
+      {%- for run in (1..2) -%}
+        <span class="alp-mq__run">
+          {%- for r in (1..6) -%}
+            {%- for i in (1..3) -%}
+              {%- assign key = 'msg_' | append: i -%}
+              {%- if section.settings[key] != blank -%}<span class="alp-mq__item">{{ section.settings[key] | escape }}</span>{%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </span>
+      {%- endfor -%}
+    </span>
+  </a>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Scrolling banner",
+  "tag": "div",
+  "class": "alp-mq-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "text", "id": "msg_1", "label": "Message 1", "default": "BUSH RIDING GEAR EARLY 2027" },
+    { "type": "text", "id": "msg_2", "label": "Message 2", "default": "JOIN THE WAITLIST" },
+    { "type": "text", "id": "msg_3", "label": "Message 3", "info": "Optional." },
+    { "type": "url", "id": "link", "label": "Link", "info": "Leave empty for the waitlist signup on the home page." },
+    { "type": "checkbox", "id": "only_empty", "label": "Only while no product is published", "default": true, "info": "Goes by itself at launch. Untick to keep it after." },
+    {
+      "type": "select", "id": "tone", "label": "Colour", "default": "mist",
+      "options": [
+        { "value": "mist", "label": "Mist, bone type" },
+        { "value": "olive", "label": "Olive, bone type (easiest to read)" },
+        { "value": "flare", "label": "Flare, olive type" }
+      ]
+    },
+    { "type": "range", "id": "speed", "label": "Seconds per loop", "min": 20, "max": 90, "step": 5, "default": 45, "info": "Higher is slower." }
+  ],
+  "presets": [{ "name": "Scrolling banner" }]
+}
+{% endschema %}

@@ -7,13 +7,16 @@
   id       – unique form id (required)
   tags     – customer tags
   label    – button text (Subscribe)
-  tone     – 'olive' for the bone-on-olive tile
+  tone     – 'olive' for the bone-on-olive tile, 'hero' over a photo
+             (white field, flare button; stacked on phones)
   thanks   – success line
 {%- endcomment -%}
 {%- liquid
   assign classes = 'alp-signup'
   if tone == 'olive'
     assign classes = classes | append: ' alp-signup--olive'
+  elsif tone == 'hero'
+    assign classes = classes | append: ' alp-signup--hero'
   endif
   if size == 'sm'
     assign classes = classes | append: ' alp-signup--sm'

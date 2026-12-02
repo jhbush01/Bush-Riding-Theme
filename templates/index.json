@@ -19,7 +19,11 @@
         "tagline": "",
         "button_label": "Shop the kit",
         "button_link": "",
-        "soon_button_label": "Our story"
+        "soon_button_label": "Our story",
+        "wl_show": "empty",
+        "wl_line": "BUSH RIDING GEAR EARLY 2027",
+        "wl_button": "JOIN THE WAITLIST",
+        "wl_tags": "waitlist"
       }
     },
     "products": {
@@ -32,40 +36,10 @@
         "link_label": "Shop all",
         "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
         "empty_title": "Bush Riding",
-        "soon_title": "BUSH RIDING GEAR LAUNCH EARLY 2027"
+        "soon_title": ""
       },
-      "blocks": {
-        "soon_map": {
-          "type": "soon_link",
-          "settings": {
-            "label": "Bush Map",
-            "to": "map",
-            "url": "",
-            "style": "flare"
-          }
-        },
-        "soon_rides": {
-          "type": "soon_link",
-          "settings": {
-            "label": "Upcoming rides",
-            "to": "rides",
-            "url": ""
-          }
-        },
-        "soon_about": {
-          "type": "soon_link",
-          "settings": {
-            "label": "About",
-            "to": "about",
-            "url": ""
-          }
-        }
-      },
-      "block_order": [
-        "soon_map",
-        "soon_rides",
-        "soon_about"
-      ]
+      "blocks": {},
+      "block_order": []
     },
     "shop": {
       "type": "alpine-home-shop",
@@ -109,7 +83,8 @@
         "rides",
         "map"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "help": {
       "type": "alpine-help",
@@ -154,11 +129,61 @@
         "returns"
       ],
       "settings": {}
+    },
+    "tiles": {
+      "type": "alpine-home-tiles",
+      "blocks": {
+        "tile_map": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/IMG_2124.jpg",
+            "label": "Bush Map",
+            "title": "Find your next adventure",
+            "text": "Explore more with our curated gravel routes and events.",
+            "link_label": "Explore the Bush Map",
+            "to": "map",
+            "url": ""
+          }
+        },
+        "tile_rides": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/IMG_8186.jpg",
+            "label": "Upcoming group rides",
+            "title": "Find your people",
+            "text": "Ride with us. Share your stories. Let's explore together.",
+            "link_label": "See upcoming rides",
+            "to": "rides",
+            "url": ""
+          }
+        },
+        "tile_about": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/IMG_3417.jpg",
+            "label": "About us",
+            "title": "Welcome to the bush",
+            "text": "A servo pie and a cold drink tastes like a five course meal out here.",
+            "link_label": "Read our story",
+            "to": "about",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "tile_map",
+        "tile_rides",
+        "tile_about"
+      ],
+      "settings": {
+        "heading": ""
+      }
     }
   },
   "order": [
     "hero",
     "products",
+    "tiles",
     "shop",
     "pair",
     "help"
