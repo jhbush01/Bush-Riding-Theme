@@ -11,6 +11,18 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
+    "marquee": {
+      "type": "alpine-marquee",
+      "settings": {
+        "msg_1": "BUSH RIDING GEAR EARLY 2027",
+        "msg_2": "JOIN THE WAITLIST",
+        "msg_3": "",
+        "link": "",
+        "only_empty": true,
+        "tone": "flare",
+        "speed": 45
+      }
+    },
     "header": {
       "type": "alpine-header",
       "settings": {
@@ -23,6 +35,7 @@
     }
   },
   "order": [
+    "marquee",
     "header"
   ]
 }

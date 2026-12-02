@@ -847,6 +847,27 @@
     swipe = null;
   });
 
+  /* ── Waitlist links (the scrolling banner) ──
+     On the page that has the signup (#waitlist, the home photo) a link to it
+     puts the cursor in the email field instead of jumping; arriving from
+     another page with #waitlist does the same. */
+  function wlFocus() {
+    var box = document.getElementById('waitlist');
+    var input = box && box.querySelector('input[type="email"]');
+    if (!input) return false;
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    input.focus({ preventScroll: true });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href$="#waitlist"]');
+    if (!a) return;
+    var u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname) return;
+    if (wlFocus()) e.preventDefault();
+  });
+  if (location.hash === '#waitlist') setTimeout(wlFocus, 0);
+
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
      and looping. It only runs while it's on screen, never for visitors who

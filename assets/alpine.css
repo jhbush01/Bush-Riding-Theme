@@ -212,6 +212,38 @@ html.alp-pointer :focus-visible + * { outline: none !important; }
   .alp-signup__btn { padding: 14px 16px; font-size: 14px; }
 }
 
+/* ── Scrolling banner above the header (sections/alpine-marquee) ──────────
+   A flare strip running right to left; the whole strip is one link. While
+   it's on the page, --alp-mq (its height) comes off the home photo so the
+   waitlist signup stays on the first screen. */
+body:has(.alp-mq) { --alp-mq: 34px; }
+.alp-mq {
+  display: block; position: relative; height: var(--alp-mq, 34px); overflow: hidden;
+  background: var(--alp-flare); color: var(--alp-ink); text-decoration: none;
+}
+.alp-mq--olive { background: var(--alp-ink); color: var(--alp-flare); }
+.alp-mq__track { display: flex; width: max-content; animation: alp-mq var(--alp-mq-dur, 45s) linear infinite; }
+.alp-mq__run { display: flex; flex: none; }
+.alp-mq__item {
+  display: inline-flex; align-items: center; height: var(--alp-mq, 34px);
+  font: 600 12px/1 var(--alp-font-display); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+}
+.alp-mq__item::after { content: ''; width: 5px; height: 5px; margin: 0 28px; background: currentColor; transform: rotate(45deg); }
+.alp-mq:focus-visible .alp-mq__track { animation-play-state: paused; }
+@media (hover: hover) {
+  .alp-mq:hover .alp-mq__track { animation-play-state: paused; }
+}
+.alp-mq:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@keyframes alp-mq { to { transform: translateX(-50%); } }
+@media (max-width: 749px) {
+  body:has(.alp-mq) { --alp-mq: 30px; }
+  .alp-mq__item { font-size: 11px; letter-spacing: 0.12em; }
+  .alp-mq__item::after { margin: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alp-mq__track { animation: none; }
+}
+
 /* ── Header (desktop 84px · phone 56px) ──────────────────────────────────── */
 /* Every page, phones and desktop: the header slides up out of sight while
    scrolling down and back down the moment you scroll up (alpine.js sets
@@ -280,7 +312,7 @@ body.alp-hd-away .alp-hd-section { top: calc(-1 * var(--alp-hd) - 2px); }
   opacity: 0;
 }
 body.alp-hd-over .alp-hd-under { margin-top: calc(-1 * var(--alp-hd)); }
-body.alp-hd-over .alp-hd-under .alp-hero { height: 100vh; height: 100svh; }
+body.alp-hd-over .alp-hd-under .alp-hero { height: calc(100vh - var(--alp-mq, 0px)); height: calc(100svh - var(--alp-mq, 0px)); }
 body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd,
 body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd .alp-hd__bar { background-color: transparent; color: var(--alp-bg); }
 body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd .alp-hd__bar::before { opacity: 1; }
@@ -290,7 +322,7 @@ body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd .
 body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd .alp-hd__mark--light { display: block; }
 body.alp-hd-over:not(.alp-hd-solid):not(.alp-hd-open):not(.alp-hd-hot) .alp-hd .alp-hd__logo img:not(.alp-hd__mark) { filter: brightness(0) invert(1); }
 @media (max-width: 749px) {
-  body.alp-hd-over .alp-hd-under .alp-hero { height: 100svh; min-height: 560px; }
+  body.alp-hd-over .alp-hd-under .alp-hero { height: calc(100svh - var(--alp-mq, 0px)); min-height: 560px; }
 }
 
 /* Panels under the bar: they slide down from behind it. */
@@ -534,7 +566,7 @@ div.alp-scrim[hidden] { display: none; }
 
 /* ── Hero (D01 · M02) ────────────────────────────────────────────────────── */
 /* The full screen under the header — no strip of page below it. */
-.alp-hero { position: relative; height: calc(100vh - var(--alp-hd)); height: calc(100svh - var(--alp-hd)); min-height: 560px; overflow: hidden; background: var(--alp-olive); }
+.alp-hero { position: relative; height: calc(100vh - var(--alp-hd) - var(--alp-mq, 0px)); height: calc(100svh - var(--alp-hd) - var(--alp-mq, 0px)); min-height: 560px; overflow: hidden; background: var(--alp-olive); }
 .alp-hero__media, .alp-hero__media picture { position: absolute; inset: 0; }
 .alp-hero__scrim { position: absolute; inset: 0; background: var(--alp-scrim-hero); pointer-events: none; }
 .alp-hero__centre {
@@ -545,7 +577,7 @@ div.alp-scrim[hidden] { display: none; }
 .alp-hero__mark { height: 150px; width: auto; max-width: 90%; }
 .alp-hero__tagline { font: 600 20px/1.2 var(--alp-font-display); color: var(--alp-bg); }
 @media (max-width: 749px) {
-  .alp-hero { height: calc(100svh - 56px); min-height: 520px; }
+  .alp-hero { height: calc(100svh - 56px - var(--alp-mq, 0px)); min-height: 520px; }
   .alp-hero__centre { gap: 20px; }
   .alp-hero__mark { height: auto; width: 300px; max-width: 80vw; }
   .alp-hero__tagline { font-size: 17px; }
@@ -813,10 +845,46 @@ div.alp-scrim[hidden] { display: none; }
   .alp-hero__btn { min-width: 0; width: calc(100% - 48px); bottom: calc(32px + env(safe-area-inset-bottom)); }
 }
 .alp-hero__btn { pointer-events: auto; }
+/* Waitlist on the photo, in the button's place: a line, the signup with a
+   flare button, and the old button as a small link under it. */
+.alp-hero__wl {
+  position: absolute; left: 50%; bottom: clamp(40px, 7vh, 72px); transform: translateX(-50%);
+  width: min(560px, calc(100% - 48px));
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  text-align: center; color: var(--alp-bg); pointer-events: auto;
+}
+.alp-hero__wl-line {
+  margin: 0; font: 600 clamp(22px, 2.4vw, 34px)/1.1 var(--alp-font-display) !important;
+  letter-spacing: 0.02em; text-transform: uppercase; color: var(--alp-bg); text-wrap: balance;
+}
+.alp-hero__wl .alp-signup { width: 100%; }
+.alp-hero__more {
+  font: 600 12px/1 var(--alp-font-display); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--alp-bg); text-decoration: underline; text-underline-offset: 4px;
+}
+.alp a.alp-hero__more:hover { color: color-mix(in srgb, var(--alp-bg) 72%, transparent); }
+.alp-signup--hero .alp-signup__input { background: #fff; border-color: #fff; }
+.alp-signup--hero .alp-signup__btn {
+  background: var(--alp-flare); color: var(--alp-ink); border-color: var(--alp-flare);
+  letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.alp-signup--hero .alp-signup__btn:hover { color: color-mix(in srgb, var(--alp-ink) 70%, transparent); }
+.alp-signup--hero .alp-signup__ok { margin: 0; color: var(--alp-bg); font: 600 17px/1.3 var(--alp-font-display); }
+.alp-signup--hero .alp-signup__err { color: var(--alp-bg); }
+@media (max-width: 749px) {
+  .alp-hero__wl { bottom: calc(28px + env(safe-area-inset-bottom)); gap: 12px; }
+  .alp-signup--hero { flex-direction: column; gap: 8px; }
+  .alp-signup--hero .alp-signup__input { flex: none; width: 100%; }
+  .alp-signup--hero .alp-signup__btn { width: 100%; }
+}
 /* ™ set small and raised (alpine.js wraps every ™ in .alp-tm); the font's own
    ™ is cap-height and heavy beside Aktiv Grotesk headings. */
 .alp-tmw { display: inline; }
-.alp-tm { display: inline-block; text-decoration: none; font-size: max(0.42em, 9px); font-weight: 400; line-height: 0; vertical-align: 0.95em; margin-left: 0.06em; letter-spacing: 0; }
+/* Inline, so a wrapping line can't break between a name and its ™ (browsers
+   break before an inline-block); inside links it stays an inline-block,
+   which keeps the link's underline off it. */
+a .alp-tm { display: inline-block; }
+.alp-tm { display: inline; text-decoration: none; font-size: max(0.42em, 9px); font-weight: 400; line-height: 0; vertical-align: 0.95em; margin-left: 0.06em; letter-spacing: 0; }
 .alp a.alp-hero__btn:hover { color: color-mix(in srgb, var(--alp-bg) 72%, transparent); }
 
 .alp-mhome { padding-top: 64px; }

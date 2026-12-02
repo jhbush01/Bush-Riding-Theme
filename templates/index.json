@@ -19,7 +19,11 @@
         "tagline": "",
         "button_label": "Shop the kit",
         "button_link": "",
-        "soon_button_label": "Our story"
+        "soon_button_label": "Our story",
+        "wl_show": "empty",
+        "wl_line": "BUSH RIDING GEAR EARLY 2027",
+        "wl_button": "JOIN THE WAITLIST",
+        "wl_tags": "waitlist"
       }
     },
     "products": {

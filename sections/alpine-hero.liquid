@@ -1,8 +1,14 @@
 {%- comment -%}
   Home hero (D01 / M02) — full-bleed clip or photo under a flat olive scrim
   (.38), the bone wordmark centred with "Made for the detour." beneath.
-  720px tall on desktop; on a phone it fills the screen below the header and
-  adds an outlined Shop button under the tagline.
+  It fills the screen under the header, with an outlined button near the
+  bottom, phones and desktop.
+
+  Waitlist (Dec 2026): while no product is published (or always, in the
+  settings) the button gives way to an email signup on the photo — a line,
+  the field and a flare JOIN THE WAITLIST button — with the no-products
+  button (Our story) as a small link under it. Its id is #waitlist: the
+  scrolling banner above the header links there.
 
   The clip is deferred through alpine.js (data-alp-video) and the photo is its
   poster. A separate phone image lets the portrait crop differ.
@@ -10,6 +16,16 @@
 {%- liquid
   assign img = section.settings.image
   assign img_m = section.settings.image_mobile | default: img
+  assign no_products = false
+  if collections.all.products_count == 0
+    assign no_products = true
+  endif
+  assign wl = false
+  if section.settings.wl_show == 'always'
+    assign wl = true
+  elsif section.settings.wl_show == 'empty' and no_products
+    assign wl = true
+  endif
 -%}
 <section class="alp alp-hero">
   <div class="alp-hero__media">
@@ -45,12 +61,18 @@
     {%- comment -%} No product published: the button points at the story instead of an empty shop. {%- endcomment -%}
     {%- assign btn_label = section.settings.button_label -%}
     {%- assign btn_link = section.settings.button_link | default: routes.all_products_collection_url -%}
-    {%- if collections.all.products_count == 0 and section.settings.soon_button_label != blank -%}
+    {%- if no_products and section.settings.soon_button_label != blank -%}
       {%- capture about_url -%}{%- render 'alp-link', to: 'about' -%}{%- endcapture -%}
       {%- assign btn_label = section.settings.soon_button_label -%}
       {%- assign btn_link = section.settings.soon_button_link | default: about_url | strip -%}
     {%- endif -%}
-    {%- if btn_label != blank and btn_link != blank -%}
+    {%- if wl -%}
+      <div class="alp-hero__wl" id="waitlist">
+        {%- if section.settings.wl_line != blank -%}<p class="alp-hero__wl-line">{{ section.settings.wl_line | escape }}</p>{%- endif -%}
+        {%- render 'alp-signup', id: 'HeroWaitlist', tags: section.settings.wl_tags, label: section.settings.wl_button, thanks: section.settings.wl_thanks, tone: 'hero' -%}
+        {%- if btn_label != blank and btn_link != blank -%}<a class="alp-hero__more" href="{{ btn_link }}">{{ btn_label | escape }}</a>{%- endif -%}
+      </div>
+    {%- elsif btn_label != blank and btn_link != blank -%}
       <a class="alp-hero__btn" href="{{ btn_link }}">{{ btn_label | escape }}</a>
     {%- endif -%}
   </div>
@@ -75,11 +97,25 @@
     },
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Made for the detour." },
     { "type": "header", "content": "Phone" },
-    { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the kit", "info": "Phones only. Leave empty for no button." },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the kit", "info": "Near the bottom of the photo, phones and desktop. Leave empty for no button." },
     { "type": "url", "id": "button_link", "label": "Button link", "info": "Leave empty for all products." },
     { "type": "header", "content": "With no products" },
     { "type": "text", "id": "soon_button_label", "label": "Button", "default": "Our story", "info": "Used instead while no product is published to the Online Store. Leave empty to keep the button above." },
-    { "type": "url", "id": "soon_button_link", "label": "Button link", "info": "Leave empty for the About page." }
+    { "type": "url", "id": "soon_button_link", "label": "Button link", "info": "Leave empty for the About page." },
+    { "type": "header", "content": "Waitlist" },
+    { "type": "paragraph", "content": "An email signup on the photo, in place of the button (which becomes a small link under it). Signups go to Admin → Customers with the tags below. The scrolling banner above the header links here." },
+    {
+      "type": "select", "id": "wl_show", "label": "Show the waitlist", "default": "empty",
+      "options": [
+        { "value": "empty", "label": "While no product is published" },
+        { "value": "always", "label": "Always" },
+        { "value": "off", "label": "Off" }
+      ]
+    },
+    { "type": "text", "id": "wl_line", "label": "Line above it", "default": "BUSH RIDING GEAR EARLY 2027" },
+    { "type": "text", "id": "wl_button", "label": "Button", "default": "JOIN THE WAITLIST" },
+    { "type": "text", "id": "wl_tags", "label": "Customer tags", "default": "waitlist", "info": "The password page's waitlist is tagged waitlist too, so both land in one list." },
+    { "type": "text", "id": "wl_thanks", "label": "Thank-you line", "default": "You're on the list. We'll be in touch." }
   ],
   "presets": [{ "name": "Home hero" }]
 }
