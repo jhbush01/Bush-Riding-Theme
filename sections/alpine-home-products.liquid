@@ -75,7 +75,9 @@
       <div class="alp-feat__text">
         {%- if p.type != blank -%}<p class="alp-feat__over">{{ p.type | escape }}</p>{%- endif -%}
         <h2 class="alp-feat__name"><a href="{{ p.url }}">{{ p.title | escape }}</a></h2>
-        <p class="alp-feat__price">{% if p.available %}{{ p.price | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</p>
+        {%- capture feat_pre -%}{%- render 'alp-presale', product: p -%}{%- endcapture -%}
+        <p class="alp-feat__price">{% if p.available %}{{ p.price | money_without_trailing_zeros }}{% if feat_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}Sold out{% endif %}</p>
+        {%- if feat_pre == '1' and settings.alp_presale_ship != blank -%}<p class="alp-feat__ship">{{ settings.alp_presale_ship | escape }}</p>{%- endif -%}
         {%- for o in p.options_with_values -%}
           {%- assign oname = o.name | downcase -%}
           {%- if oname contains 'colour' or oname contains 'color' -%}
@@ -90,6 +92,8 @@
         <div class="alp-feat__actions">
           {%- if p.available == false and settings.alp_preorder -%}
             <a class="alp-btn alp-btn--flare" href="{{ p.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-feat" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+          {%- elsif feat_pre == '1' -%}
+            <a class="alp-btn alp-btn--flare" href="{{ p.url }}">{{ settings.alp_presale_label | default: 'Pre-order' | escape }}</a>
           {%- else -%}
             <a class="alp-btn" href="{{ p.url }}">{{ section.settings.shop_label | default: 'Shop now' | escape }}</a>
           {%- endif -%}

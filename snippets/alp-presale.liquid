@@ -1,0 +1,35 @@
+{%- comment -%}
+  Prints 1 when something is on pre-order sale: Shopify is selling it with
+  nothing in stock (inventory tracked, "Continue selling when out of stock"
+  on, quantity 0 or less). Theme settings → Pre-order sale can switch the
+  wording off.
+
+  - variant: that one variant.
+  - product: the whole product, when every variant on sale is like that
+    (a size actually in stock makes it an ordinary sale).
+
+  Capture it: {% capture pre %}{% render 'alp-presale', product: p %}{% endcapture %}
+{%- endcomment -%}
+{%- liquid
+  assign pre = false
+  if settings.alp_presale
+    if variant != blank
+      if variant.available and variant.inventory_management == 'shopify' and variant.inventory_policy == 'continue' and variant.inventory_quantity <= 0
+        assign pre = true
+      endif
+    elsif product.available
+      assign pre = true
+      for v in product.variants
+        if v.available
+          unless v.inventory_management == 'shopify' and v.inventory_policy == 'continue' and v.inventory_quantity <= 0
+            assign pre = false
+            break
+          endunless
+        endif
+      endfor
+    endif
+  endif
+  if pre
+    echo '1'
+  endif
+-%}

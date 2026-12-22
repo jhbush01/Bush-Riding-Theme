@@ -21,6 +21,12 @@
         {%- unless item.product.has_only_default_variant -%}
           <span class="alp-line__meta">{% if item.options_with_values.size == 1 %}{{ item.options_with_values[0].name | escape }} {{ item.options_with_values[0].value | escape }}{% else %}{{ item.variant.title | escape }}{% endif %}</span>
         {%- endunless -%}
+        {%- comment -%} Line properties, e.g. "Pre-order: Estimated to ship February–March 2027". Keys starting _ are private. {%- endcomment -%}
+        {%- for prop in item.properties -%}
+          {%- assign pk = prop.first | append: '' -%}
+          {%- assign pk0 = pk | slice: 0 -%}
+          {%- if prop.last != blank and pk0 != '_' -%}<span class="alp-line__meta alp-line__prop">{{ pk | escape }}: {{ prop.last | escape }}</span>{%- endif -%}
+        {%- endfor -%}
         <div class="alp-qty" role="group" aria-label="Quantity">
           <a class="alp-qty__btn" href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" data-alp-line="{{ item.key }}" data-alp-qty="{{ item.quantity | minus: 1 }}" aria-label="One fewer">−</a>
           <span class="alp-qty__n">{{ item.quantity }}</span>

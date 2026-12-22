@@ -180,6 +180,7 @@
     endfor
   endif
 -%}
+{%- capture card_pre -%}{%- render 'alp-presale', variant: v -%}{%- endcapture -%}
 {%- if browse and slides > 1 -%}
 <div class="alp-pcard alp-pcard--browse" data-alp-card data-alp-browse>
   <div class="alp-pcard__frame">
@@ -216,7 +217,7 @@
   </div>
   <p class="alp-pcard__cap">
     <a class="alp-pcard__name" href="{{ url }}">{{ name | escape }}</a>
-    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}Sold out{% if settings.alp_preorder and product.available == false %} · <a class="alp-pcard__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
+    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% if card_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}Sold out{% if settings.alp_preorder and product.available == false %} · <a class="alp-pcard__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
   </p>
 </div>
 {%- else -%}
@@ -240,7 +241,7 @@
   {%- endif -%}
   <p class="alp-pcard__cap">
     <a class="alp-pcard__name" href="{{ url }}">{{ name | escape }}</a>
-    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}Sold out{% if settings.alp_preorder and product.available == false %} · <a class="alp-pcard__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
+    <span class="alp-pcard__price">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% if card_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}Sold out{% if settings.alp_preorder and product.available == false %} · <a class="alp-pcard__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
   </p>
 </div>
 {%- endif -%}
