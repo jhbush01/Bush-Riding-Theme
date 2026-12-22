@@ -850,6 +850,39 @@ div.alp-scrim[hidden] { display: none; }
   .alp-hero__btn { min-width: 0; width: calc(100% - 48px); bottom: calc(32px + env(safe-area-inset-bottom)); }
 }
 .alp-hero__btn { pointer-events: auto; }
+/* Featured product on the photo, in the button's place: a small line, the
+   name set large, Pre-order (flare) and an outlined second button. */
+.alp-hero__feat {
+  position: absolute; left: 50%; bottom: clamp(40px, 7vh, 72px); transform: translateX(-50%);
+  width: min(760px, calc(100% - 48px));
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  text-align: center; color: var(--alp-bg); pointer-events: auto;
+}
+.alp-hero__over {
+  margin: 0; font: 600 12px/1.3 var(--alp-font-display); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--alp-bg); opacity: 0.92;
+}
+.alp-hero__name {
+  margin: 0 0 6px; font: 600 clamp(32px, 4.4vw, 64px)/1 var(--alp-font-display) !important;
+  letter-spacing: 0.01em; text-transform: uppercase; color: var(--alp-bg); text-wrap: balance;
+}
+.alp-hero__name a { color: inherit; text-decoration: none; }
+.alp-hero__name a:hover { color: inherit; } /* not the khaki every other link gets */
+/* The link has no underline, so its ™ can stay inline with the word (a .alp-tm is otherwise an inline-block, which wraps alone). */
+.alp-hero__name a .alp-tm { display: inline; }
+.alp-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.alp-hero__actions .alp-btn {
+  min-width: 220px; padding: 17px 28px; border-radius: 0;
+  font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.alp-hero__go { border-color: var(--alp-flare); }
+.alp-hero__ghost { background: transparent; border-color: var(--alp-bg); color: var(--alp-bg); }
+.alp a.alp-hero__ghost:hover, .alp-hero__ghost:hover { color: color-mix(in srgb, var(--alp-bg) 72%, transparent); }
+@media (max-width: 749px) {
+  .alp-hero__feat { bottom: calc(28px + env(safe-area-inset-bottom)); gap: 10px; }
+  .alp-hero__actions { flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
+  .alp-hero__actions .alp-btn { min-width: 0; width: 100%; }
+}
 /* Waitlist on the photo, in the button's place: a line, the signup with a
    flare button, and the old button as a small link under it. */
 .alp-hero__wl {
