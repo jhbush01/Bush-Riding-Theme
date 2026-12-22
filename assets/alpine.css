@@ -1356,12 +1356,9 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   }
 }
 .alp-pre.is-open, .alp-pre:has(:target) { display: block; }
-/* Desktop: the buy column is sticky; with the signup open it can be taller
-   than the screen, and a sticky column's foot is only reachable at the end
-   of the photos. So it scrolls with the page while the signup is open. */
-@media (min-width: 750px) {
-  .alp-pdp__info:has(.alp-pre.is-open) { position: relative; top: auto; }
-}
+/* Desktop: open, the signup can make the sticky buy column taller than the
+   screen; alpine.js (fitBuyColumn) then lets the column scroll until its
+   foot is in view before it holds. */
 .alp-pre__form { display: flex; flex-direction: column; gap: 16px; }
 .alp-pre__line { margin: 0; font-size: 14px; line-height: 1.5; }
 /* The email field full width with the button under it: side by side, the
@@ -1425,6 +1422,12 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-acc__body p + p, .alp-acc__body li + li { margin-top: 8px; }
 .alp-acc__body ul { padding-left: 0; list-style: none; }
 .alp-acc__body a { text-decoration: underline; text-underline-offset: 3px; }
+/* Size guide table (snippets/alp-size-guide) in the buy column's accordion. */
+.alp-sg { overflow-x: auto; margin-top: 12px; }
+.alp-sg__table { width: 100%; border-collapse: collapse; font: 13px/1.3 var(--alp-font-ui); font-variant-numeric: tabular-nums; }
+.alp-sg__table th, .alp-sg__table td { padding: 9px 4px; border-bottom: 1px solid var(--alp-line); text-align: center; white-space: nowrap; }
+.alp-sg__table thead th { font: 600 12px/1 var(--alp-font-display); letter-spacing: 0.04em; }
+.alp-sg__table tbody th { padding-left: 0; text-align: left; font-weight: 400; white-space: normal; }
 
 /* Product rows — More colours and styles, Create your outfit */
 .alp-row { position: relative; padding: 88px 44px 0; }

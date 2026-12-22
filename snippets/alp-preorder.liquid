@@ -46,6 +46,9 @@
 -%}
 {%- capture size_url -%}{%- render 'alp-link', to: 'size_guide' -%}{%- endcapture -%}
 {%- assign size_url = size_url | strip -%}
+{%- comment -%} A complete size guide on the product page wins (#size-guide opens it there). {%- endcomment -%}
+{%- capture sg_probe -%}{%- render 'alp-size-guide', product: product -%}{%- endcapture -%}
+{%- if sg_probe != blank -%}{%- assign size_url = product.url | append: '#size-guide' -%}{%- endif -%}
 <div class="alp-pre{% if tone == 'hero' %} alp-pre--hero{% endif %}" id="{{ panel_id }}">
   {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
     <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">

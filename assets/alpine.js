@@ -967,6 +967,60 @@
       .catch(function () { form.setAttribute('data-alp-worker', 'fail'); });
   }, true);
 
+  /* ── Size guide (product page accordion, #size-guide) ──
+     A "Size guide" link on the product page opens the accordion and brings
+     it into view by hand (not the browser's jump: it's in the sticky buy
+     column); arriving with #size-guide does the same. */
+  function guideOpen(arriving) {
+    var d = document.getElementById('size-guide');
+    if (!d) return false;
+    d.open = true;
+    fitBuyColumn();
+    var hd = $('.alp-hd');
+    var top = (hd ? hd.getBoundingClientRect().bottom : 0) + 16;
+    var r = d.getBoundingClientRect();
+    if (r.top < top || r.top > window.innerHeight * 0.6) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: arriving ? 'auto' : 'smooth' });
+    }
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href$="#size-guide"]');
+    if (!a) return;
+    var u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname) return;
+    if (guideOpen(false)) e.preventDefault();
+  });
+  if (location.hash === '#size-guide') {
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { guideOpen(true); }); else guideOpen(true);
+  }
+
+  /* ── Desktop buy column: sticky, but never taller than the screen ──
+     It sticks under the header while the photos scroll. Taller than the
+     screen (an accordion or the size guide open), a plain sticky top would
+     hide its foot until the photos end, so it gets a negative top: it
+     scrolls with the page until its foot is in view, then holds. */
+  function fitBuyColumn() {
+    var info = $('.alp-pdp__info');
+    if (!info) return;
+    info.style.top = '';
+    if (!DESKTOP.matches || getComputedStyle(info).position !== 'sticky') return;
+    var hd = $('.alp-hd');
+    var room = window.innerHeight - (hd ? hd.offsetHeight : 0);
+    var h = info.offsetHeight;
+    info.style.top = h > room ? (window.innerHeight - h - 24) + 'px' : '';
+  }
+  document.addEventListener('toggle', function (e) {
+    if (e.target.closest && e.target.closest('.alp-pdp__info')) fitBuyColumn();
+  }, true);
+  window.addEventListener('resize', fitBuyColumn);
+  (function () {
+    var info = $('.alp-pdp__info');
+    if (!info) return;
+    fitBuyColumn();
+    if (window.ResizeObserver) new ResizeObserver(fitBuyColumn).observe(info);
+  })();
+
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
      and looping. It only runs while it's on screen, never for visitors who

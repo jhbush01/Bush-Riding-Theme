@@ -37,6 +37,16 @@
   capture size_url
     render 'alp-link', to: 'size_guide'
   endcapture
+  comment
+    With a complete size guide on this product (the Size guide accordion),
+    "Size guide" opens that instead of the shop-wide size guide page.
+  endcomment
+  capture sg_probe
+    render 'alp-size-guide', product: product
+  endcapture
+  if sg_probe != blank
+    assign size_url = '#size-guide'
+  endif
   assign mf = product.metafields.custom
   assign hero_n = section.settings.carousel_count
   assign statement = mf.statement.value
@@ -339,9 +349,10 @@
           "options": [
             { "value": "metafield", "label": "Product metafield (custom namespace)" },
             { "value": "custom", "label": "Text below" },
-            { "value": "shipping", "label": "Shipping and returns policies" }
+            { "value": "shipping", "label": "Shipping and returns policies" },
+            { "value": "size_guide", "label": "Size guide table (metafield)" }
           ],
-          "info": "An empty metafield or policy falls back to the text below. With nothing at all, the accordion isn't shown."
+          "info": "An empty metafield or policy falls back to the text below. With nothing at all, the accordion isn't shown. Size guide: the metafield (default size_guide) is a table, one line per row, cells split by | — the first line is the sizes (Size | XS | S | M | L | XL), then one measurement a line. It shows once every row with numbers has all sizes; the text goes above it."
         },
         { "type": "text", "id": "metafield_key", "label": "Metafield key", "info": "e.g. usage → product.metafields.custom.usage" },
         { "type": "richtext", "id": "content", "label": "Text" },
