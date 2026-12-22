@@ -21,7 +21,7 @@
         {%- unless item.product.has_only_default_variant -%}
           <span class="alp-line__meta">{% if item.options_with_values.size == 1 %}{{ item.options_with_values[0].name | escape }} {{ item.options_with_values[0].value | escape }}{% else %}{{ item.variant.title | escape }}{% endif %}</span>
         {%- endunless -%}
-        {%- comment -%} Line properties, e.g. "Pre-order: Estimated to ship February–March 2027". Keys starting _ are private. {%- endcomment -%}
+        {%- comment -%} Line properties, e.g. "Pre-order: Estimated to ship March 2027". Keys starting _ are private. {%- endcomment -%}
         {%- for prop in item.properties -%}
           {%- assign pk = prop.first | append: '' -%}
           {%- assign pk0 = pk | slice: 0 -%}

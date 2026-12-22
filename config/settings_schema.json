@@ -253,7 +253,7 @@
         "type": "text",
         "id": "alp_presale_ship",
         "label": "When it ships",
-        "default": "Estimated to ship February–March 2027",
+        "default": "Estimated to ship March 2027",
         "info": "On the product page, the hero and the home feature, and on every pre-order's cart line, checkout, confirmation email and order."
       },
       {
