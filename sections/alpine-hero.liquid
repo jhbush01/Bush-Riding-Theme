@@ -136,7 +136,7 @@
       <div class="alp-hero__feat">
         {%- if hp_over != blank -%}<p class="alp-hero__over">{{ hp_over | escape }}</p>{%- endif -%}
         <h2 class="alp-hero__name"><a href="{{ hp.url }}">{{ hp_title | escape }}</a></h2>
-        <div class="alp-hero__actions">
+        <div class="alp-hero__actions{% if hp2 != blank %} alp-hero__actions--pair{% endif %}">
           {%- if hp2 != blank -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_label_1 | default: hp.title | escape }}</a>
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp2.url }}">{{ section.settings.feat_label_2 | default: hp2.title | escape }}</a>
