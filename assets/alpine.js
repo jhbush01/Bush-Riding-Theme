@@ -868,6 +868,42 @@
   });
   if (location.hash === '#waitlist') setTimeout(wlFocus, 0);
 
+  /* ── Pre-order (sold-out product page) ──
+     Pre-order beside Sold out opens the signup under the buy block
+     (#preorder) and puts the cursor in it; arriving with #preorder (from a
+     card or the home feature) opens it too. The size picked goes into the
+     signup's tags: pre-order-<product>-<size>, plus any one-value option. */
+  function preOpen(focus) {
+    var box = document.getElementById('preorder');
+    if (!box) return false;
+    box.classList.add('is-open');
+    $$('[data-alp-pre-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
+    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (focus) {
+      var first = $('input[type="radio"], input[type="email"]', box);
+      if (first) first.focus({ preventScroll: true });
+    }
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-alp-pre-toggle]');
+    if (a && preOpen(true)) e.preventDefault();
+  });
+  if (location.hash === '#preorder') setTimeout(function () { preOpen(false); }, 0);
+  document.addEventListener('change', function (e) {
+    var form = e.target.closest && e.target.closest('[data-alp-pre]');
+    if (!form) return;
+    var picked = $$('[data-alp-pre-opt]', form).map(function (fs) {
+      var r = $('input:checked', fs);
+      return r ? r.value : '';
+    }).filter(Boolean);
+    var fixed = (form.getAttribute('data-alp-pre-fixed') || '').split('|').filter(Boolean);
+    var key = [form.getAttribute('data-alp-pre-key')].concat(picked, fixed).join('-')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    var tags = $('input[name="contact[tags]"]', form);
+    if (tags) tags.value = form.getAttribute('data-alp-pre-base') + (picked.length ? ', pre-order-' + key : '');
+  });
+
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent
      and looping. It only runs while it's on screen, never for visitors who

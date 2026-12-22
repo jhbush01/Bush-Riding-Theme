@@ -61,7 +61,7 @@
   </div>
   <p class="alp-card__cap">
     <a href="{{ product.url }}" class="alp-card__name">{{ name | escape }}</a>
-    <span class="alp-card__price">{% if product.available %}{{ price }}{% else %}Sold out{% endif %}</span>
+    <span class="alp-card__price">{% if product.available %}{{ price }}{% else %}Sold out{% if settings.alp_preorder %} · <a class="alp-card__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
     {%- if dots -%}
       {%- for o in product.options_with_values -%}
         {%- assign oname = o.name | downcase -%}

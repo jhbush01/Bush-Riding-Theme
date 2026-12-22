@@ -23,7 +23,14 @@
         "wl_show": "empty",
         "wl_line": "BUSH RIDING GEAR EARLY 2027",
         "wl_button": "JOIN THE WAITLIST",
-        "wl_tags": "waitlist"
+        "wl_tags": "waitlist",
+        "feat_show": true,
+        "feat_product": "bush-riding-shorts",
+        "feat_title": "",
+        "feat_over_pre": "First batch sold out · Pre-orders open",
+        "feat_over": "Out now",
+        "feat_shop": "Shop now",
+        "feat_more": "See the shorts"
       }
     },
     "products": {

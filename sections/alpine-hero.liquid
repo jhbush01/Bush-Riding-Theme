@@ -10,6 +10,13 @@
   button (Our story) as a small link under it. Its id is #waitlist: the
   scrolling banner above the header links there.
 
+  Product (Dec 2026): once products are published, the button gives way
+  to the featured product (set here, or the first one in the shop) on the
+  photo: a small line, its name set large, and two buttons. Sold out with
+  pre-orders on: "First batch sold out · Pre-orders open", a flare
+  Pre-order straight to the product page's pre-order signup (#preorder)
+  and See the shorts. In stock: Shop now with the price.
+
   The clip is deferred through alpine.js (data-alp-video) and the photo is its
   poster. A separate phone image lets the portrait crop differ.
 {%- endcomment -%}
@@ -25,6 +32,13 @@
     assign wl = true
   elsif section.settings.wl_show == 'empty' and no_products
     assign wl = true
+  endif
+  assign hp = blank
+  if wl == false and section.settings.feat_show and no_products == false
+    assign hp = section.settings.feat_product
+    if hp == blank or hp.url == blank
+      assign hp = collections.all.products.first
+    endif
   endif
 -%}
 <section class="alp alp-hero">
@@ -72,6 +86,33 @@
         {%- render 'alp-signup', id: 'HeroWaitlist', tags: section.settings.wl_tags, label: section.settings.wl_button, thanks: section.settings.wl_thanks, tone: 'hero' -%}
         {%- if btn_label != blank and btn_link != blank -%}<a class="alp-hero__more" href="{{ btn_link }}">{{ btn_label | escape }}</a>{%- endif -%}
       </div>
+    {%- elsif hp != blank and hp.url != blank -%}
+      {%- liquid
+        assign hp_pre = false
+        if hp.available == false and settings.alp_preorder
+          assign hp_pre = true
+        endif
+        if hp_pre
+          assign hp_over = section.settings.feat_over_pre
+        elsif hp.available
+          assign hp_over = section.settings.feat_over
+        else
+          assign hp_over = ''
+        endif
+        assign hp_title = section.settings.feat_title | default: hp.title
+      -%}
+      <div class="alp-hero__feat">
+        {%- if hp_over != blank -%}<p class="alp-hero__over">{{ hp_over | escape }}</p>{%- endif -%}
+        <h2 class="alp-hero__name"><a href="{{ hp.url }}">{{ hp_title | escape }}</a></h2>
+        <div class="alp-hero__actions">
+          {%- if hp_pre -%}
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+          {%- elsif hp.available -%}
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_shop | default: 'Shop now' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
+          {%- endif -%}
+          {%- if section.settings.feat_more != blank -%}<a class="alp-btn alp-hero__ghost" href="{{ hp.url }}">{{ section.settings.feat_more | escape }}</a>{%- endif -%}
+        </div>
+      </div>
     {%- elsif btn_label != blank and btn_link != blank -%}
       <a class="alp-hero__btn" href="{{ btn_link }}">{{ btn_label | escape }}</a>
     {%- endif -%}
@@ -102,6 +143,15 @@
     { "type": "header", "content": "With no products" },
     { "type": "text", "id": "soon_button_label", "label": "Button", "default": "Our story", "info": "Used instead while no product is published to the Online Store. Leave empty to keep the button above." },
     { "type": "url", "id": "soon_button_link", "label": "Button link", "info": "Leave empty for the About page." },
+    { "type": "header", "content": "Featured product" },
+    { "type": "paragraph", "content": "Once products are published, the photo carries one: a small line, its name set large and two buttons, in place of the button above. Sold out with pre-orders on (Theme settings → Pre-order), the main button is Pre-order; in stock, Shop now with the price." },
+    { "type": "checkbox", "id": "feat_show", "label": "Show a product on the photo", "default": true },
+    { "type": "product", "id": "feat_product", "label": "Product", "info": "Leave empty for the first product in the shop." },
+    { "type": "text", "id": "feat_title", "label": "Name", "info": "Leave empty for the product's own name." },
+    { "type": "text", "id": "feat_over_pre", "label": "Line when sold out", "default": "First batch sold out · Pre-orders open" },
+    { "type": "text", "id": "feat_over", "label": "Line when in stock", "default": "Out now" },
+    { "type": "text", "id": "feat_shop", "label": "Button when in stock", "default": "Shop now", "info": "The price is added after it." },
+    { "type": "text", "id": "feat_more", "label": "Second button", "default": "View product", "info": "Opens the product page. Leave empty for one button." },
     { "type": "header", "content": "Waitlist" },
     { "type": "paragraph", "content": "An email signup on the photo, in place of the button (which becomes a small link under it). Signups go to Admin → Customers with the tags below. The scrolling banner above the header links here." },
     {
