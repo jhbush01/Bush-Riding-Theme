@@ -13,24 +13,26 @@
       "type": "alpine-hero",
       "settings": {
         "video_url": "",
-        "image": "shopify://shop_images/IMG_2419.jpg",
+        "image": "shopify://shop_images/IMG_8186.jpg",
         "show_wordmark": false,
         "wordmark_tone": "bone",
         "tagline": "",
         "button_label": "Shop the kit",
         "button_link": "",
         "soon_button_label": "Our story",
+        "soon_button_link": "",
+        "feat_show": true,
+        "feat_product": "bush-riding-shorts",
+        "feat_title": "",
+        "feat_over_pre": "",
+        "feat_over": "Out now",
+        "feat_shop": "Shop now",
+        "feat_more": "Explore the shorts",
         "wl_show": "empty",
         "wl_line": "BUSH RIDING GEAR EARLY 2027",
         "wl_button": "JOIN THE WAITLIST",
         "wl_tags": "waitlist",
-        "feat_show": true,
-        "feat_product": "bush-riding-shorts",
-        "feat_title": "",
-        "feat_over_pre": "First batch sold out · Pre-orders open",
-        "feat_over": "Out now",
-        "feat_shop": "Shop now",
-        "feat_more": "See the shorts"
+        "wl_thanks": "You're on the list. We'll be in touch."
       }
     },
     "products": {
@@ -41,101 +43,14 @@
         "dots": false,
         "heading": "",
         "link_label": "Shop all",
+        "shop_label": "Shop now",
+        "explore_label": "Explore more",
+        "soon_title": "",
+        "soon_text": "",
         "empty_video": "https://www.youtube.com/watch?v=vnR3MHbxOlM",
         "empty_title": "Bush Riding",
-        "soon_title": ""
-      },
-      "blocks": {},
-      "block_order": []
-    },
-    "shop": {
-      "type": "alpine-home-shop",
-      "disabled": true,
-      "settings": {
-        "product": "bush-riding-shorts",
-        "second_suffix": ", rear",
-        "lifestyle": "shopify://shop_images/IMG_4812.jpg",
-        "lifestyle_caption": "Mount Beerwah, QLD",
-        "mobile_heading": "The shorts",
-        "mobile_button": "View all"
+        "empty_always": false
       }
-    },
-    "pair": {
-      "type": "alpine-duo",
-      "blocks": {
-        "rides": {
-          "type": "panel",
-          "settings": {
-            "image": "shopify://shop_images/IMG_2419.jpg",
-            "ground": "bone",
-            "title": "FIND YOUR PEOPLE",
-            "chip": "UPCOMING GROUP RIDES",
-            "to": "rides",
-            "url": ""
-          }
-        },
-        "map": {
-          "type": "panel",
-          "settings": {
-            "image": "shopify://shop_images/IMG_2124.jpg",
-            "ground": "mist",
-            "title": "FIND YOUR NEXT ADVENTURE",
-            "chip": "BUSH MAP™",
-            "to": "map",
-            "url": ""
-          }
-        }
-      },
-      "block_order": [
-        "rides",
-        "map"
-      ],
-      "settings": {},
-      "disabled": true
-    },
-    "help": {
-      "type": "alpine-help",
-      "blocks": {
-        "questions": {
-          "type": "row",
-          "settings": {
-            "icon": "question",
-            "title": "Questions about the kit?",
-            "text": "Ask us anything. We ride in it every week.",
-            "link": "contact",
-            "url": "",
-            "link_label": "Get in touch"
-          }
-        },
-        "shipping": {
-          "type": "row",
-          "settings": {
-            "icon": "box",
-            "title": "Shipping",
-            "text": "Where it goes and how long it takes.",
-            "link": "shipping",
-            "url": "",
-            "link_label": "Shipping details"
-          }
-        },
-        "returns": {
-          "type": "row",
-          "settings": {
-            "icon": "return",
-            "title": "Returns",
-            "text": "Wrong size? Here's how we sort it.",
-            "link": "returns",
-            "url": "",
-            "link_label": "Returns"
-          }
-        }
-      },
-      "block_order": [
-        "questions",
-        "shipping",
-        "returns"
-      ],
-      "settings": {}
     },
     "tiles": {
       "type": "alpine-home-tiles",
@@ -185,6 +100,95 @@
       "settings": {
         "heading": ""
       }
+    },
+    "shop": {
+      "type": "alpine-home-shop",
+      "disabled": true,
+      "settings": {
+        "product": "bush-riding-shorts",
+        "second_suffix": ", rear",
+        "lifestyle": "shopify://shop_images/IMG_4812.jpg",
+        "lifestyle_caption": "Mount Beerwah, QLD",
+        "mobile_heading": "The shorts",
+        "mobile_button": "View all"
+      }
+    },
+    "pair": {
+      "type": "alpine-duo",
+      "blocks": {
+        "rides": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/IMG_2419.jpg",
+            "ground": "bone",
+            "title": "FIND YOUR PEOPLE",
+            "chip": "UPCOMING GROUP RIDES",
+            "to": "rides",
+            "url": ""
+          }
+        },
+        "map": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/IMG_2124.jpg",
+            "ground": "mist",
+            "title": "FIND YOUR NEXT ADVENTURE",
+            "chip": "BUSH MAP™",
+            "to": "map",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "rides",
+        "map"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "help": {
+      "type": "alpine-help",
+      "blocks": {
+        "questions": {
+          "type": "row",
+          "settings": {
+            "icon": "question",
+            "title": "Questions about the kit?",
+            "text": "Ask us anything. We ride in it every week.",
+            "link": "contact",
+            "url": "",
+            "link_label": "Get in touch"
+          }
+        },
+        "shipping": {
+          "type": "row",
+          "settings": {
+            "icon": "box",
+            "title": "Shipping",
+            "text": "Where it goes and how long it takes.",
+            "link": "shipping",
+            "url": "",
+            "link_label": "Shipping details"
+          }
+        },
+        "returns": {
+          "type": "row",
+          "settings": {
+            "icon": "return",
+            "title": "Returns",
+            "text": "Wrong size? Here's how we sort it.",
+            "link": "returns",
+            "url": "",
+            "link_label": "Returns"
+          }
+        }
+      },
+      "block_order": [
+        "questions",
+        "shipping",
+        "returns"
+      ],
+      "settings": {}
     }
   },
   "order": [
