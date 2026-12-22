@@ -850,10 +850,13 @@ div.alp-scrim[hidden] { display: none; }
   .alp-hero__btn { min-width: 0; width: calc(100% - 48px); bottom: calc(32px + env(safe-area-inset-bottom)); }
 }
 .alp-hero__btn { pointer-events: auto; }
+body.alp-hd-over .alp-hd-under :is(.alp-hero__feat, .alp-hero__wl) { top: calc(50% + var(--alp-hd) / 2); }
 /* Featured product on the photo, in the button's place: a small line, the
-   name set large, Pre-order (flare) and an outlined second button. */
+   name set large, Pre-order (flare) and an outlined second button. Centred
+   on the photo both ways; under the clear header, on the part of the photo
+   below it. */
 .alp-hero__feat {
-  position: absolute; left: 50%; bottom: clamp(40px, 7vh, 72px); transform: translateX(-50%);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(760px, calc(100% - 48px));
   display: flex; flex-direction: column; align-items: center; gap: 14px;
   text-align: center; color: var(--alp-bg); pointer-events: auto;
@@ -879,14 +882,15 @@ div.alp-scrim[hidden] { display: none; }
 .alp-hero__ghost { background: transparent; border-color: var(--alp-bg); color: var(--alp-bg); }
 .alp a.alp-hero__ghost:hover, .alp-hero__ghost:hover { color: color-mix(in srgb, var(--alp-bg) 72%, transparent); }
 @media (max-width: 749px) {
-  .alp-hero__feat { bottom: calc(28px + env(safe-area-inset-bottom)); gap: 10px; }
+  .alp-hero__feat { gap: 10px; }
   .alp-hero__actions { flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
   .alp-hero__actions .alp-btn { min-width: 0; width: 100%; }
 }
 /* Waitlist on the photo, in the button's place: a line, the signup with a
-   flare button, and the old button as a small link under it. */
+   flare button, and the old button as a small link under it. Centred like
+   the featured product. */
 .alp-hero__wl {
-  position: absolute; left: 50%; bottom: clamp(40px, 7vh, 72px); transform: translateX(-50%);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(560px, calc(100% - 48px));
   display: flex; flex-direction: column; align-items: center; gap: 16px;
   text-align: center; color: var(--alp-bg); pointer-events: auto;
@@ -910,7 +914,7 @@ div.alp-scrim[hidden] { display: none; }
 .alp-signup--hero .alp-signup__ok { margin: 0; color: var(--alp-bg); font: 600 17px/1.3 var(--alp-font-display); }
 .alp-signup--hero .alp-signup__err { color: var(--alp-bg); }
 @media (max-width: 749px) {
-  .alp-hero__wl { bottom: calc(28px + env(safe-area-inset-bottom)); gap: 12px; }
+  .alp-hero__wl { gap: 12px; }
   .alp-signup--hero { flex-direction: column; gap: 8px; }
   .alp-signup--hero .alp-signup__input { flex: none; width: 100%; }
   .alp-signup--hero .alp-signup__btn { width: 100%; }
