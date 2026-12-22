@@ -1732,12 +1732,14 @@
   /* ── Boot ── */
   /* ── Trademarks ──────────────────────────────────────────────────────────
      Every ™ is set small and raised (.alp-tm). Bush Riding, Bush Map and
-     DustGrid always carry ™ — in the theme's own
-     words and in anything typed into Shopify (product titles, descriptions,
-     journal posts, collection names). A name already followed by ™ or ® is
-     left alone, so nothing doubles. Lower-case "bush riding" is the
-     activity, not the brand, so it's left as written. Text only: not attributes, form fields,
-     scripts, or the editable bits of the theme editor's own UI. */
+     DustGrid get one added only where they're a heading or a product's name
+     (TM_PLACES): the prominent uses. Everywhere else (nav, buttons, labels,
+     pills, body copy) only a ™ that's actually typed shows; adding one to
+     every mention read as ridiculous (Dec 2026). A name already followed by
+     ™ or ® is left alone, so nothing doubles. Lower-case "bush riding" is
+     the activity, not the brand, so it's left as written. Text only: not
+     attributes, form fields, scripts, or the theme editor's own UI. */
+  var TM_PLACES = 'h1, h2, h3, .alp-hero__name, .alp-feat__name, .alp-pcard__name, .alp-card__name, .alp-pdp__title';
   var TM_NAME = 'Bush Riding|BUSH RIDING|Bush Map|BUSH MAP|DustGrid|DUSTGRID';
   /* A brand name (maybe with its ™/® already), or a ™ on its own. */
   var TM_ANY = new RegExp('\\b(' + TM_NAME + ')(?![A-Za-z])([\u2122\u00AE]?)|\u2122', 'g');
@@ -1748,11 +1750,14 @@
      looping: a name already followed by its .alp-tm span is skipped). */
   function tmNode(n) {
     var text = n.nodeValue, out = [], last = 0, changed = false, m;
+    var host = n.parentNode;
+    var place = !!(host && host.closest && host.closest(TM_PLACES));
     TM_ANY.lastIndex = 0;
     while ((m = TM_ANY.exec(text))) {
       var end = TM_ANY.lastIndex;
       if (m[1]) {
         if (m[2] === '\u00AE') continue;
+        if (!m[2] && !place) continue; /* no ™ added outside headings and names */
         var atEnd = end === text.length && !m[2];
         var next = n.nextSibling;
         if (!m[2] && atEnd && next && next.nodeType === 1 && next.classList && next.classList.contains('alp-tm')) continue;

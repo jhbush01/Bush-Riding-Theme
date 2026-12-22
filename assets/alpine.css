@@ -1326,6 +1326,9 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 /* Pre-order (sold out): opens a size-and-email signup under the buy block. */
 .alp-pre { display: none; width: 100%; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); text-align: left; }
 .alp-feat__text .alp-pre { max-width: 420px; }
+/* Home (hero, feature): the size buttons are a slim row, not big squares. */
+:is(.alp-pre--hero, .alp-feat__text .alp-pre) .alp-buy__tiles { gap: 6px; }
+:is(.alp-pre--hero, .alp-feat__text .alp-pre) .alp-tile span { aspect-ratio: auto; height: 40px; font-size: 13px; }
 /* Over the hero photo: bone type, a faint rule, the submit in flare. */
 .alp-pre--hero { max-width: 460px; margin: 4px auto 0; border-top-color: color-mix(in srgb, var(--alp-bg) 40%, transparent); color: var(--alp-bg); }
 .alp-pre--hero :is(.alp-pre__line, .alp-pre__ok, .alp-buy__opthead, .alp-buy__opthead a, .alp-signup__err) { color: var(--alp-bg); }

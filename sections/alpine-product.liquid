@@ -154,7 +154,8 @@
       {%- assign pills = mf.spec_pills.value -%}
       {%- if pills != blank -%}
         <ul class="alp-pills" role="list">
-          {%- for pill in pills -%}<li>{{ pill | escape }}</li>{%- endfor -%}
+          {%- comment -%} A ™ typed into a pill isn't shown: set tiny in a small pill it reads as a speck. {%- endcomment -%}
+          {%- for pill in pills -%}<li>{{ pill | remove: '™' | strip | escape }}</li>{%- endfor -%}
         </ul>
       {%- endif -%}
 
