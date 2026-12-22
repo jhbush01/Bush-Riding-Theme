@@ -183,6 +183,50 @@
         "id": "alp_font_aktiv",
         "label": "Aktiv Grotesk Semibold font URL",
         "info": "https://map-api.bushriding.cc/font/aktiv-grotesk-semibold.woff2 once the licensed .woff2 is uploaded to Cloudflare R2 (bucket bush-riding-map-routes, name fonts/aktiv-grotesk-semibold.woff2). Never upload it to the theme or Shopify Files: the licence requires that other sites can't use it."
+      },
+      {
+        "type": "header",
+        "content": "Pre-order (sold-out products)"
+      },
+      {
+        "type": "paragraph",
+        "content": "When every size of a product is sold out, its page shows Pre-order beside Sold out: pick a size, leave an email, no payment. Signups go to Admin → Customers with the tags below plus pre-order-<product>-<size>. Shop cards and the home feature link to it."
+      },
+      {
+        "type": "checkbox",
+        "id": "alp_preorder",
+        "label": "Pre-order list on sold-out products",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "alp_preorder_label",
+        "label": "Button",
+        "default": "Pre-order"
+      },
+      {
+        "type": "text",
+        "id": "alp_preorder_line",
+        "label": "Line above the form",
+        "default": "No payment now. Pick your size and we'll email you first when they land."
+      },
+      {
+        "type": "text",
+        "id": "alp_preorder_submit",
+        "label": "Submit button",
+        "default": "Join the pre-order list"
+      },
+      {
+        "type": "text",
+        "id": "alp_preorder_tags",
+        "label": "Customer tags",
+        "default": "pre-order"
+      },
+      {
+        "type": "text",
+        "id": "alp_preorder_thanks",
+        "label": "Thank-you line",
+        "default": "You're on the pre-order list. We'll email you first when your size lands."
       }
     ]
   },
