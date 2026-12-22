@@ -29,6 +29,13 @@
 {%- endcomment -%}
 {%- liquid
   assign current = product.selected_or_first_available_variant
+  comment
+    Pre-order sale: the size shown is on sale with nothing in stock. alpine.js
+    keeps it right as sizes are picked (each variant carries "pre" below).
+  endcomment
+  capture cur_pre
+    render 'alp-presale', variant: current
+  endcapture
   assign preset = false
   if product.has_only_default_variant
     assign preset = true
@@ -201,7 +208,8 @@
         <script type="application/json" data-alp-variants>
           [
             {%- for v in product.variants -%}
-              {"id": {{ v.id }}, "available": {{ v.available | json }}, "options": {{ v.options | json }}, "price": {{ v.price | money_without_trailing_zeros | json }}}{% unless forloop.last %},{% endunless %}
+              {%- capture v_pre -%}{%- render 'alp-presale', variant: v -%}{%- endcapture -%}
+              {"id": {{ v.id }}, "available": {{ v.available | json }}, "pre": {% if v_pre == '1' %}true{% else %}false{% endif %}, "options": {{ v.options | json }}, "price": {{ v.price | money_without_trailing_zeros | json }}}{% unless forloop.last %},{% endunless %}
             {%- endfor -%}
           ]
         </script>
@@ -256,14 +264,27 @@
           <p class="alp-buy__need" data-alp-need hidden role="status">Choose a size first.</p>
         {%- endunless -%}
 
+        {%- if settings.alp_presale and product.available -%}
+          {%- comment -%}
+            Pre-order sale: said plainly above the buttons, and sent with the
+            item as a line property, so the cart, checkout, the confirmation
+            email and the order in admin all carry the ship window. alpine.js
+            shows / enables both only for a pre-order size.
+          {%- endcomment -%}
+          <div class="alp-buy__presale" data-alp-presale{% unless cur_pre == '1' %} hidden{% endunless %}>
+            <p class="alp-buy__presale-head"><b>{{ settings.alp_presale_label | default: 'Pre-order' | escape }}</b>{% if settings.alp_presale_ship != blank %} · {{ settings.alp_presale_ship | escape }}{% endif %}</p>
+            {%- if settings.alp_presale_notice != blank -%}<p>{{ settings.alp_presale_notice | escape }}</p>{%- endif -%}
+          </div>
+          <input type="hidden" name="properties[{{ settings.alp_presale_label | default: 'Pre-order' | escape }}]" value="{{ settings.alp_presale_ship | default: 'Pre-order' | escape }}" data-alp-presale-prop{% unless cur_pre == '1' %} disabled{% endunless %}>
+        {%- endif -%}
         <div class="alp-buy__actions">
           {%- if product.available -%}
             <button class="alp-btn alp-buy__add" type="submit" data-alp-add-btn>
-              Add to cart<span class="alp-d" data-alp-add-size></span>
+              <span data-alp-add-label data-normal="Add to cart" data-pre="{{ settings.alp_presale_label | default: 'Pre-order' | escape }}">{% if cur_pre == '1' %}{{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% else %}Add to cart{% endif %}</span><span class="alp-d" data-alp-add-size></span>
             </button>
             {%- comment -%} Phones only — on desktop Add to cart opens the drawer with Checkout. {%- endcomment -%}
             <button class="alp-btn alp-btn--flare alp-buy__now alp-m" type="submit" name="return_to" value="/checkout" data-alp-buy-now>
-              Buy now · {{ price }}
+              <span data-alp-add-label data-normal="Buy now" data-pre="{{ settings.alp_presale_label | default: 'Pre-order' | escape }} now">{% if cur_pre == '1' %}{{ settings.alp_presale_label | default: 'Pre-order' | escape }} now{% else %}Buy now{% endif %}</span> · {{ price }}
             </button>
           {%- else -%}
             <button class="alp-btn alp-buy__add" type="button" disabled>Sold out</button>

@@ -424,9 +424,13 @@
     });
   }
 
-  function addToCart(id) {
+  function addToCart(id, props) {
+    var item = { id: Number(id), quantity: 1 };
+    /* Line properties (the pre-order ship window) ride along to the cart,
+       checkout and order. */
+    if (props && Object.keys(props).length) item.properties = props;
     return post('/cart/add.js', {
-      items: [{ id: Number(id), quantity: 1 }],
+      items: [item],
       sections: cartSections().join(','),
       sections_url: window.location.pathname
     }).then(function (d) {
@@ -582,8 +586,25 @@
     return { variants: variants, opts: opts, chosen: chosen, match: match };
   }
 
+  /* Pre-order sale: the chosen size (or, before one's picked, every size on
+     sale) has nothing in stock. Then the notice shows, the ship-window line
+     property goes with the item, and the buttons say Pre-order. */
+  function syncPresale(form, s) {
+    var on = s.match ? !!s.match.pre
+      : s.variants.filter(function (v) { return v.available; }).every(function (v) { return v.pre; });
+    var note = $('[data-alp-presale]', form);
+    if (note) note.hidden = !on;
+    var prop = $('[data-alp-presale-prop]', form);
+    if (prop) prop.disabled = !on;
+    $$('[data-alp-add-label]', form).forEach(function (l) {
+      var t = l.getAttribute(on ? 'data-pre' : 'data-normal');
+      if (t) l.textContent = t;
+    });
+  }
+
   function syncPdp(form) {
     var s = pdpState(form);
+    syncPresale(form, s);
     if (!s.opts.length) return s;
     var idInput = $('[data-alp-variant]', form);
     idInput.value = s.match && s.match.available ? s.match.id : '';
@@ -620,6 +641,7 @@
         history.replaceState(history.state, '', u.toString());
       }
     }
+    syncPresale(form, s);
     return s;
   }
 
@@ -722,7 +744,11 @@
     }
     var btn = buyNow ? $('[data-alp-buy-now]', form) : $('[data-alp-add-btn]', form);
     if (btn) btn.classList.add('is-busy');
-    addToCart(id)
+    var props = {};
+    $$('input[name^="properties["]', form).forEach(function (i) {
+      if (!i.disabled && i.value) props[i.name.slice(11, -1)] = i.value;
+    });
+    addToCart(id, props)
       .then(function () {
         if (buyNow) { window.location.href = ROOT.replace(/\/$/, '') + '/checkout'; return; }
         var pdp = form.closest('[data-alp-pdp]');

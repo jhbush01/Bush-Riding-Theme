@@ -227,6 +227,40 @@
         "id": "alp_preorder_thanks",
         "label": "Thank-you line",
         "default": "You're on the pre-order list. We'll email you first when your size lands."
+      },
+      {
+        "type": "header",
+        "content": "Pre-order sale (selling before stock arrives)"
+      },
+      {
+        "type": "paragraph",
+        "content": "For a size on sale with nothing in stock (inventory tracked, Continue selling when out of stock on). Its buttons read Pre-order, the product page says when it ships and that payment is taken at checkout, and the cart line, checkout, order confirmation and the order in admin all carry the ship window. Shop cards, the home feature and the hero say Pre-order. All of it stops by itself once there's stock."
+      },
+      {
+        "type": "checkbox",
+        "id": "alp_presale",
+        "label": "Mark sales without stock as pre-orders",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "alp_presale_label",
+        "label": "Word for it",
+        "default": "Pre-order",
+        "info": "On the buttons, cards and the order line."
+      },
+      {
+        "type": "text",
+        "id": "alp_presale_ship",
+        "label": "When it ships",
+        "default": "Estimated to ship March 2027",
+        "info": "On the product page, the hero and the home feature, and on every pre-order's cart line, checkout, confirmation email and order."
+      },
+      {
+        "type": "text",
+        "id": "alp_presale_notice",
+        "label": "Line on the product page",
+        "default": "These are being made now. You pay at checkout, and we'll email you when your order is on its way."
       }
     ]
   },

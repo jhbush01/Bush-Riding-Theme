@@ -92,8 +92,17 @@
         if hp.available == false and settings.alp_preorder
           assign hp_pre = true
         endif
+        capture hp_sale
+          render 'alp-presale', product: hp
+        endcapture
         if hp_pre
           assign hp_over = section.settings.feat_over_pre
+        elsif hp_sale == '1'
+          assign hp_label = settings.alp_presale_label | default: 'Pre-order'
+          assign hp_over = hp_label
+          if settings.alp_presale_ship != blank
+            assign hp_over = hp_label | append: ' · ' | append: settings.alp_presale_ship
+          endif
         elsif hp.available
           assign hp_over = section.settings.feat_over
         else
@@ -107,6 +116,8 @@
         <div class="alp-hero__actions">
           {%- if hp_pre -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-hero" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+          {%- elsif hp_sale == '1' -%}
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ settings.alp_presale_label | default: 'Pre-order' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- elsif hp.available -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_shop | default: 'Shop now' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- endif -%}
