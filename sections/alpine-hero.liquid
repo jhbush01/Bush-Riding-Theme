@@ -108,22 +108,48 @@
         else
           assign hp_over = ''
         endif
+        comment
+          Two products (men's and women's): one name, and a button to each
+          product's page, where it's pre-ordered or bought. On pre-order the
+          line above the name can be set here (e.g. Shipping in March).
+        endcomment
+        assign hp2 = section.settings.feat_product_2
+        if hp2 != blank and hp2.url == blank
+          assign hp2 = blank
+        endif
+        assign any_sale = hp_sale
+        if hp2 != blank
+          capture hp2_sale
+            render 'alp-presale', product: hp2
+          endcapture
+          if hp2_sale == '1'
+            assign any_sale = '1'
+          endif
+        endif
+        if any_sale == '1' and section.settings.feat_over_presale != blank
+          assign hp_over = section.settings.feat_over_presale
+        elsif hp2 != blank and any_sale == '1' and hp_sale != '1'
+          assign hp_over = settings.alp_presale_ship
+        endif
         assign hp_title = section.settings.feat_title | default: hp.title
       -%}
       <div class="alp-hero__feat">
         {%- if hp_over != blank -%}<p class="alp-hero__over">{{ hp_over | escape }}</p>{%- endif -%}
         <h2 class="alp-hero__name"><a href="{{ hp.url }}">{{ hp_title | escape }}</a></h2>
         <div class="alp-hero__actions">
-          {%- if hp_pre -%}
+          {%- if hp2 != blank -%}
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_label_1 | default: hp.title | escape }}</a>
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp2.url }}">{{ section.settings.feat_label_2 | default: hp2.title | escape }}</a>
+          {%- elsif hp_pre -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-hero" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
           {%- elsif hp_sale == '1' -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ settings.alp_presale_label | default: 'Pre-order' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- elsif hp.available -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_shop | default: 'Shop now' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- endif -%}
-          {%- if section.settings.feat_more != blank -%}<a class="alp-btn alp-hero__ghost" href="{{ hp.url }}">{{ section.settings.feat_more | escape }}</a>{%- endif -%}
+          {%- if hp2 == blank and section.settings.feat_more != blank -%}<a class="alp-btn alp-hero__ghost" href="{{ hp.url }}">{{ section.settings.feat_more | escape }}</a>{%- endif -%}
         </div>
-        {%- if hp_pre -%}{%- render 'alp-preorder', product: hp, key: 'hero', tone: 'hero', source: 'home-hero' -%}{%- endif -%}
+        {%- if hp_pre and hp2 == blank -%}{%- render 'alp-preorder', product: hp, key: 'hero', tone: 'hero', source: 'home-hero' -%}{%- endif -%}
       </div>
     {%- elsif btn_label != blank and btn_link != blank -%}
       <a class="alp-hero__btn" href="{{ btn_link }}">{{ btn_label | escape }}</a>
@@ -164,6 +190,12 @@
     { "type": "text", "id": "feat_over", "label": "Line when in stock", "default": "Out now" },
     { "type": "text", "id": "feat_shop", "label": "Button when in stock", "default": "Shop now", "info": "The price is added after it." },
     { "type": "text", "id": "feat_more", "label": "Second button", "default": "View product", "info": "Opens the product page. Leave empty for one button." },
+    { "type": "text", "id": "feat_over_presale", "label": "Line when on pre-order", "info": "Above the name, e.g. Shipping in March. Leave empty for the ship window in Theme settings → Pre-order sale." },
+    { "type": "header", "content": "Two products (e.g. men's and women's)" },
+    { "type": "paragraph", "content": "With a second product, the photo carries one name (set Name above) and a button to each product's page instead of the buttons above." },
+    { "type": "product", "id": "feat_product_2", "label": "Second product" },
+    { "type": "text", "id": "feat_label_1", "label": "Button to the first product", "info": "e.g. Men's. Leave empty for its name." },
+    { "type": "text", "id": "feat_label_2", "label": "Button to the second product", "info": "e.g. Women's. Leave empty for its name." },
     { "type": "header", "content": "Waitlist" },
     { "type": "paragraph", "content": "An email signup on the photo, in place of the button (which becomes a small link under it). Signups go to Admin → Customers with the tags below. The scrolling banner above the header links here." },
     {

@@ -23,7 +23,7 @@
         "soon_button_link": "",
         "feat_show": true,
         "feat_product": "bush-riding-shorts",
-        "feat_title": "",
+        "feat_title": "DustGrid Cargo Shorts",
         "feat_over_pre": "",
         "feat_over": "Out now",
         "feat_shop": "Shop now",
@@ -32,7 +32,11 @@
         "wl_line": "BUSH RIDING GEAR EARLY 2027",
         "wl_button": "JOIN THE WAITLIST",
         "wl_tags": "waitlist",
-        "wl_thanks": "You're on the list. We'll be in touch."
+        "wl_thanks": "You're on the list. We'll be in touch.",
+        "feat_over_presale": "Shipping in March",
+        "feat_product_2": "women-s-dustgrid™-cargo-shorts-copy",
+        "feat_label_1": "Men's",
+        "feat_label_2": "Women's"
       }
     },
     "products": {
