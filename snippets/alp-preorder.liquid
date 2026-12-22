@@ -1,0 +1,85 @@
+{%- comment -%}
+  Pre-order signup for a sold-out product: pick a size, leave an email, no
+  payment. It drops down under the Pre-order button that opens it (alpine.js,
+  [data-alp-pre-toggle] with aria-controls set to this panel's id): on the
+  home hero, the home feature and the product page — on a phone's docked
+  buy bar it opens as a sheet just above the bar.
+
+  A submit is recorded twice (alpine.js):
+  - by our Worker (map-api …/preorder): email, product and size, every time,
+    for new and existing customers alike; the thanks shows once it has it.
+    Listed at map-api …/admin/preorders, with a CSV.
+  - as a Shopify customer signup like the waitlist, tagged pre-order,
+    pre-order-<product> and pre-order-<product>-<size>-<colour>. Shopify
+    only creates customers from this form, so an email that's already a
+    customer gets no new tags this way; the Worker's list has everyone.
+
+  Accepts:
+  - product: {Object} the sold-out product
+  - key: {String} '' on the product page, else a word unique on the page
+    ('hero', 'feat'), for the panel's and form's ids
+  - tone: {String} 'hero' over a photo (bone type, white field)
+  - source: {String} where it was opened, kept with the record
+
+  The product page's panel id isn't "preorder" on purpose: links say
+  #preorder, and with no element of that name the browser doesn't jump to it
+  on arrival (inside the sticky desktop column it runs to the foot of the
+  page); alpine.js opens it and scrolls just enough instead.
+{%- endcomment -%}
+{%- liquid
+  if key != blank
+    assign panel_id = 'preorder-' | append: key
+    assign form_id = 'PreOrderForm-' | append: key
+  else
+    assign panel_id = 'preorder-panel'
+    assign form_id = 'PreOrderForm'
+  endif
+  assign pre_tags = settings.alp_preorder_tags | default: 'pre-order'
+  assign pre_base = pre_tags | append: ', pre-order-' | append: product.handle
+  assign pre_fixed = ''
+  for option in product.options_with_values
+    if option.values.size == 1
+      assign pre_fixed = pre_fixed | append: '|' | append: option.values.first
+    endif
+  endfor
+  assign pre_thanks = settings.alp_preorder_thanks | default: "You're on the pre-order list."
+-%}
+{%- capture size_url -%}{%- render 'alp-link', to: 'size_guide' -%}{%- endcapture -%}
+{%- assign size_url = size_url | strip -%}
+{%- comment -%} A complete size guide on the product page wins (#size-guide opens it there). {%- endcomment -%}
+{%- capture sg_probe -%}{%- render 'alp-size-guide', product: product -%}{%- endcapture -%}
+{%- if sg_probe != blank -%}{%- assign size_url = product.url | append: '#size-guide' -%}{%- endif -%}
+<div class="alp-pre{% if tone == 'hero' %} alp-pre--hero{% endif %}" id="{{ panel_id }}">
+  {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
+    <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
+    {%- if form.posted_successfully? -%}
+      <p class="alp-pre__ok" role="status" data-alp-ok>{{ pre_thanks | escape }}</p>
+    {%- else -%}
+      <p class="alp-pre__ok" role="status" data-alp-ok hidden>{{ pre_thanks | escape }}</p>
+      {%- if settings.alp_preorder_line != blank -%}<p class="alp-pre__line">{{ settings.alp_preorder_line | escape }}</p>{%- endif -%}
+      {%- for option in product.options_with_values -%}
+        {%- if option.values.size > 1 -%}
+          {%- assign pre_i = forloop.index0 -%}
+          {%- assign pre_name = option.name | downcase -%}
+          <fieldset class="alp-buy__opt alp-pre__opt" data-alp-pre-opt data-alp-pre-name="{{ option.name | escape }}">
+            <legend class="alp-buy__opthead">
+              <span><b class="alp-buy__optname">{% if pre_name == 'color' %}Colour{% else %}{{ option.name | escape }}{% endif %}</b></span>
+              {%- unless pre_name contains 'colo' -%}{%- if size_url != blank -%}<a href="{{ size_url }}">Size guide</a>{%- endif -%}{%- endunless -%}
+            </legend>
+            <div class="alp-buy__tiles" style="--n: {{ option.values.size | at_most: 6 }}">
+              {%- for value in option.values -%}
+                <label class="alp-tile"><input type="radio" name="pre-opt-{{ pre_i }}" value="{{ value | escape }}"{% if forloop.first %} required{% endif %}><span>{{ value | escape }}</span></label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+      <label class="alp-vh" for="{{ form_id }}-email">Email address</label>
+      <div class="alp-pre__row">
+        <input class="alp-signup__input" id="{{ form_id }}-email" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+        <button class="alp-signup__btn alp-pre__go" type="submit">{{ settings.alp_preorder_submit | default: 'Join the pre-order list' | escape }}</button>
+      </div>
+      <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That didn't go through. Mind checking your email and trying again?</p>
+    {%- endif -%}
+  {%- endform -%}
+</div>

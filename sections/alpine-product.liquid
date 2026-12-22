@@ -37,6 +37,16 @@
   capture size_url
     render 'alp-link', to: 'size_guide'
   endcapture
+  comment
+    With a complete size guide on this product (the Size guide accordion),
+    "Size guide" opens that instead of the shop-wide size guide page.
+  endcomment
+  capture sg_probe
+    render 'alp-size-guide', product: product
+  endcapture
+  if sg_probe != blank
+    assign size_url = '#size-guide'
+  endif
   assign mf = product.metafields.custom
   assign hero_n = section.settings.carousel_count
   assign statement = mf.statement.value
@@ -154,7 +164,8 @@
       {%- assign pills = mf.spec_pills.value -%}
       {%- if pills != blank -%}
         <ul class="alp-pills" role="list">
-          {%- for pill in pills -%}<li>{{ pill | escape }}</li>{%- endfor -%}
+          {%- comment -%} A ™ typed into a pill isn't shown: set tiny in a small pill it reads as a speck. {%- endcomment -%}
+          {%- for pill in pills -%}<li>{{ pill | remove: '™' | strip | escape }}</li>{%- endfor -%}
         </ul>
       {%- endif -%}
 
@@ -257,64 +268,13 @@
           {%- else -%}
             <button class="alp-btn alp-buy__add" type="button" disabled>Sold out</button>
             {%- if pre_on -%}
-              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder-panel" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
             {%- endif -%}
           {%- endif -%}
         </div>
       {%- endform -%}
 
-      {%- if pre_on -%}
-        {%- liquid
-          assign pre_tags = settings.alp_preorder_tags | default: 'pre-order'
-          assign pre_base = pre_tags | append: ', pre-order-' | append: product.handle
-          assign pre_fixed = ''
-          for option in product.options_with_values
-            if option.values.size == 1
-              assign pre_fixed = pre_fixed | append: '|' | append: option.values.first
-            endif
-          endfor
-          assign pre_thanks = settings.alp_preorder_thanks | default: "You're on the pre-order list."
-        -%}
-        <div class="alp-pre" id="preorder">
-          {%- comment -%}
-            A Shopify customer signup like the waitlist (alpine.js sends it in
-            the background and thanks in place). The size picked goes into its
-            tags: pre-order-<product>-<size>, plus any one-value option.
-          {%- endcomment -%}
-          {%- form 'customer', id: 'PreOrderForm', class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed -%}
-            <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
-            {%- if form.posted_successfully? -%}
-              <p class="alp-pre__ok" role="status" data-alp-ok>{{ pre_thanks | escape }}</p>
-            {%- else -%}
-              <p class="alp-pre__ok" role="status" data-alp-ok hidden>{{ pre_thanks | escape }}</p>
-              {%- if settings.alp_preorder_line != blank -%}<p class="alp-pre__line">{{ settings.alp_preorder_line | escape }}</p>{%- endif -%}
-              {%- for option in product.options_with_values -%}
-                {%- if option.values.size > 1 -%}
-                  {%- assign pre_i = forloop.index0 -%}
-                  {%- assign pre_name = option.name | downcase -%}
-                  <fieldset class="alp-buy__opt alp-pre__opt" data-alp-pre-opt>
-                    <legend class="alp-buy__opthead">
-                      <span><b class="alp-buy__optname">{% if pre_name == 'color' %}Colour{% else %}{{ option.name | escape }}{% endif %}</b></span>
-                      {%- unless pre_name contains 'colo' -%}{%- if size_url != blank -%}<a href="{{ size_url }}">Size guide</a>{%- endif -%}{%- endunless -%}
-                    </legend>
-                    <div class="alp-buy__tiles" style="--n: {{ option.values.size | at_most: 6 }}">
-                      {%- for value in option.values -%}
-                        <label class="alp-tile"><input type="radio" name="pre-opt-{{ pre_i }}" value="{{ value | escape }}"{% if forloop.first %} required{% endif %}><span>{{ value | escape }}</span></label>
-                      {%- endfor -%}
-                    </div>
-                  </fieldset>
-                {%- endif -%}
-              {%- endfor -%}
-              <label class="alp-vh" for="PreOrderForm-email">Email address</label>
-              <div class="alp-pre__row">
-                <input class="alp-signup__input" id="PreOrderForm-email" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false" required>
-                <button class="alp-signup__btn alp-pre__go" type="submit">{{ settings.alp_preorder_submit | default: 'Join the pre-order list' | escape }}</button>
-              </div>
-              <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That email didn't go through. Mind checking it?</p>
-            {%- endif -%}
-          {%- endform -%}
-        </div>
-      {%- endif -%}
+      {%- if pre_on -%}{%- render 'alp-preorder', product: product, key: '', source: 'product' -%}{%- endif -%}
 
       {%- if mf.statement == blank and section.settings.description_as_statement == false and product.description != blank -%}
         <div class="alp-pdp__desc">{{ product.description }}</div>
@@ -389,9 +349,10 @@
           "options": [
             { "value": "metafield", "label": "Product metafield (custom namespace)" },
             { "value": "custom", "label": "Text below" },
-            { "value": "shipping", "label": "Shipping and returns policies" }
+            { "value": "shipping", "label": "Shipping and returns policies" },
+            { "value": "size_guide", "label": "Size guide table (metafield)" }
           ],
-          "info": "An empty metafield or policy falls back to the text below. With nothing at all, the accordion isn't shown."
+          "info": "An empty metafield or policy falls back to the text below. With nothing at all, the accordion isn't shown. Size guide: the metafield (default size_guide) is a table, one line per row, cells split by | — the first line is the sizes (Size | XS | S | M | L | XL), then one measurement a line. It shows once every row with numbers has all sizes; the text goes above it."
         },
         { "type": "text", "id": "metafield_key", "label": "Metafield key", "info": "e.g. usage → product.metafields.custom.usage" },
         { "type": "richtext", "id": "content", "label": "Text" },

@@ -5,7 +5,10 @@
 //   GET  /file/<key>    public: serve a stored GPX/photo from R2
 //   GET  /font/<name>   licensed web fonts, served only to the store's own pages
 //   GET  /events        public: Community Bush Ride events as GeoJSON
+//   POST /preorder      public: record a pre-order (email, product, size) from the store
 //   GET  /admin         private: Basic-auth admin page (routes + events)
+//   GET  /admin/preorders      private: pre-orders, counted per size, and the list
+//   GET  /admin/preorders.csv  private: the same list as a spreadsheet
 //   POST /admin/action  private: approve / reject / remove a submission
 //   POST /admin/edit    private: edit a published route's metadata in place
 //   POST /admin/event/save    private: create or edit an event
@@ -60,6 +63,11 @@ export default {
       if (url.pathname === "/subscribe" && request.method === "POST") {
         return subscribeEndpoint(request, env, cors);
       }
+      // Not behind originAllowed either, for the same reason; it writes, so the
+      // input is validated and stored at most once per email, product and size.
+      if (url.pathname === "/preorder" && request.method === "POST") return preorderEndpoint(request, env, cors);
+      if (url.pathname === "/admin/preorders" && request.method === "GET") return preordersPage(request, env);
+      if (url.pathname === "/admin/preorders.csv" && request.method === "GET") return preordersCsv(request, env);
       if (url.pathname === "/geo" && request.method === "GET") return geo(request, cors);
       if (url.pathname === "/weather" && request.method === "GET") return weather(url, ctx, cors);
       if (url.pathname === "/routes" && request.method === "GET") return routes(env, cors);
@@ -153,6 +161,152 @@ async function adminSubmit(handler, request, env) {
    it — the client endpoint records consent on its own in that case — and log
    which shape won, so production tells us the answer instead of us guessing. */
 const KLAVIYO_REVISION = "2025-07-15";
+
+/* ── Pre-orders (Dec 2026) ───────────────────────────────────────────────
+   The store's sold-out products take a pre-order: a size and an email, no
+   payment (theme: snippets/alp-preorder). The theme also signs the email up
+   as a Shopify customer tagged with the size, but Shopify's storefront form
+   only creates customers: an email that's already one (most of the
+   waitlist) gets nothing. So every pre-order is kept here too, the list
+   that has everyone, at /admin/preorders (and .csv).
+
+   One row per email + product + variant: sending the same pre-order again
+   bumps `times` and `updated_at` instead of adding rows, which also keeps a
+   form-filling bot from growing the table past one row per address. */
+async function ensurePreordersTable(env) {
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS preorders (
+       email      TEXT NOT NULL,
+       product    TEXT NOT NULL,
+       variant    TEXT NOT NULL,
+       title      TEXT,
+       options    TEXT,
+       source     TEXT,
+       page       TEXT,
+       created_at TEXT NOT NULL,
+       updated_at TEXT NOT NULL,
+       times      INTEGER NOT NULL DEFAULT 1,
+       PRIMARY KEY (email, product, variant)
+     )`
+  ).run();
+}
+
+function clip(v, n) {
+  return (v == null ? "" : String(v)).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+}
+
+async function preorderEndpoint(request, env, cors) {
+  let body = {};
+  try {
+    body = await request.json();
+  } catch (_) {
+    /* not JSON: fails the checks below */
+  }
+  const email = clip(body.email, 200).toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return json({ error: "That email doesn't look right." }, 400, cors);
+  }
+  const product = clip(body.product, 100).toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(product)) return json({ error: "Unknown product." }, 400, cors);
+
+  const options = {};
+  if (body.options && typeof body.options === "object" && !Array.isArray(body.options)) {
+    for (const [k, v] of Object.entries(body.options).slice(0, 4)) {
+      const key = clip(k, 40), val = clip(v, 40);
+      if (key && val) options[key] = val;
+    }
+  }
+  const extra = Array.isArray(body.extra) ? body.extra.slice(0, 4).map((x) => clip(x, 40)).filter(Boolean) : [];
+  if (!Object.keys(options).length) return json({ error: "Pick a size first." }, 400, cors);
+  const variant = Object.values(options).concat(extra).join(" / ");
+  const now = new Date().toISOString();
+
+  await ensurePreordersTable(env);
+  await env.DB.prepare(
+    `INSERT INTO preorders (email, product, variant, title, options, source, page, created_at, updated_at, times)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+     ON CONFLICT (email, product, variant) DO UPDATE SET
+       updated_at = excluded.updated_at, times = preorders.times + 1,
+       title = COALESCE(NULLIF(excluded.title, ''), preorders.title),
+       source = excluded.source, page = excluded.page`
+  )
+    .bind(email, product, variant, clip(body.title, 120), JSON.stringify({ options, extra }),
+      clip(body.source, 40), clip(body.page, 200), now, now)
+    .run();
+  return json({ ok: true }, 200, cors);
+}
+
+// Sizes in wearing order, not alphabetical (L, M, S, XL, XS).
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+function sizeRank(variant) {
+  const i = SIZE_ORDER.indexOf(String(variant || "").split(" / ")[0].toUpperCase());
+  return i < 0 ? 99 : i;
+}
+
+async function preorderRows(env) {
+  await ensurePreordersTable(env);
+  const { results } = await env.DB.prepare(
+    "SELECT email, product, variant, title, source, created_at, updated_at, times FROM preorders ORDER BY created_at DESC LIMIT 5000"
+  ).all();
+  return results || [];
+}
+
+async function preordersPage(request, env) {
+  if (!requireAuth(request, env)) return authChallenge();
+  const rows = await preorderRows(env);
+  const byProduct = new Map();
+  for (const r of rows) {
+    if (!byProduct.has(r.product)) byProduct.set(r.product, { title: "", sizes: new Map(), people: new Set() });
+    const p = byProduct.get(r.product);
+    if (!p.title && r.title) p.title = r.title;
+    p.sizes.set(r.variant, (p.sizes.get(r.variant) || 0) + 1);
+    p.people.add(r.email);
+  }
+  const day = (s) => (s || "").slice(0, 10);
+  const totals = [...byProduct.entries()].map(([product, p]) => {
+    p.product = product;
+    const sizes = [...p.sizes.entries()].sort((a, b) => sizeRank(a[0]) - sizeRank(b[0]) || a[0].localeCompare(b[0]));
+    return `<section><h2>${esc(p.title || p.product)} <span>${p.people.size} ${p.people.size === 1 ? "person" : "people"}</span></h2>
+      <table class="sizes"><tr>${sizes.map(([v]) => `<th>${esc(v)}</th>`).join("")}</tr><tr>${sizes.map(([, n]) => `<td>${n}</td>`).join("")}</tr></table></section>`;
+  }).join("");
+  const list = rows.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(r.title || r.product)}</td><td>${esc(r.variant)}</td><td>${esc(r.source || "")}</td><td>${day(r.created_at)}</td><td>${r.times > 1 ? `${r.times}×, last ${day(r.updated_at)}` : ""}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-orders — Bush Riding</title><style>
+body{margin:0;padding:24px 18px 48px;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#2f2f26;background:#fff;max-width:980px}
+a{color:inherit} header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;margin-bottom:24px}
+h1{margin:0;font-size:24px} h2{margin:28px 0 10px;font-size:18px} h2 span{font-weight:400;color:#66653f;font-size:15px}
+table{border-collapse:collapse;width:100%} th,td{padding:8px 10px;border-bottom:1px solid #e4e3d4;text-align:left;font-variant-numeric:tabular-nums}
+.sizes{width:auto} .sizes th,.sizes td{text-align:center;min-width:52px} .sizes td{font-size:20px;font-weight:600}
+.list{margin-top:28px;font-size:14px} .list th{font-weight:600;color:#66653f} .empty{color:#66653f}
+.btn{display:inline-block;padding:8px 14px;border:1px solid #4c4b3b;text-decoration:none;font-weight:600}
+@media (max-width:640px){.list td:nth-child(4),.list th:nth-child(4){display:none}}
+</style></head><body>
+<header><h1>Pre-orders</h1><a href="/admin">← Admin</a>${rows.length ? `<a class="btn" href="/admin/preorders.csv">Download CSV</a>` : ""}</header>
+${rows.length ? totals + `<table class="list"><tr><th>Email</th><th>Product</th><th>Size</th><th>From</th><th>First</th><th>Again</th></tr>${list}</table>`
+  : `<p class="empty">No pre-orders yet. They appear here the moment someone joins a pre-order list on the store.</p>`}
+</body></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function preordersCsv(request, env) {
+  if (!requireAuth(request, env)) return authChallenge();
+  const rows = await preorderRows(env);
+  const cell = (v) => {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // a spreadsheet would run it as a formula
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["email", "product", "title", "size", "source", "first", "last", "times"];
+  const lines = [head.join(",")].concat(rows.map((r) =>
+    [r.email, r.product, r.title, r.variant, r.source, r.created_at, r.updated_at, r.times].map(cell).join(",")));
+  return new Response(lines.join("\n") + "\n", {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="preorders-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
 
 async function subscribeEndpoint(request, env, cors) {
   const companyId = (env.KLAVIYO_COMPANY_ID || "").trim();
@@ -1642,6 +1796,7 @@ function adminHtml(rows, events = [], routeOpts = [], famous = [], famousNames =
 </style></head><body>
 <header>
   <h1>Bush Riding — Admin</h1>
+  <a class="count" href="/admin/preorders">Pre-orders →</a>
   <div class="count">${pending} pending · ${rows.length} routes · ${events.length} bush events · ${famous.length} famous events</div>
   <nav class="tabs" role="tablist">
     <button class="tab is-active" data-tab="routes" type="button">Community Routes</button>

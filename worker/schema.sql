@@ -26,3 +26,19 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_status ON submissions (status);
+
+-- Store pre-orders (sold-out products): one row per email + product + size.
+-- The Worker also creates this on first use (ensurePreordersTable).
+CREATE TABLE IF NOT EXISTS preorders (
+  email      TEXT NOT NULL,
+  product    TEXT NOT NULL,                -- product handle, e.g. bush-riding-shorts
+  variant    TEXT NOT NULL,                -- "M / Black"
+  title      TEXT,
+  options    TEXT,                         -- JSON {options:{Size:"M"}, extra:["Black"]}
+  source     TEXT,                         -- home-hero | home-feature | product
+  page       TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  times      INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (email, product, variant)
+);

@@ -96,6 +96,17 @@
             "content": "",
             "open": false
           }
+        },
+        "size_guide": {
+          "type": "accordion",
+          "settings": {
+            "title": "Size guide",
+            "place": "side",
+            "source": "size_guide",
+            "metafield_key": "size_guide",
+            "content": "<p>Garment measurements in cm, taken with the shorts laid flat and doubled for the ones that go around you. To compare, lay a pair that fits you flat and measure the same way.</p>",
+            "open": false
+          }
         }
       },
       "block_order": [
@@ -104,6 +115,7 @@
         "features",
         "composition_care",
         "warranty",
+        "size_guide",
         "help",
         "shipping"
       ]

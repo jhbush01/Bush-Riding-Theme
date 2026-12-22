@@ -9,6 +9,7 @@
   {%- if block.settings.place != place -%}{%- continue -%}{%- endif -%}
   {%- liquid
     assign body = ''
+    assign keep_empty = false
     case block.settings.source
       when 'metafield'
         assign key = block.settings.metafield_key | strip
@@ -30,13 +31,28 @@
         endif
       when 'custom'
         assign body = block.settings.content
+      when 'size_guide'
+        comment
+          The table (snippets/alp-size-guide) under the block's text. Until
+          every size is filled in, there's no table and no accordion: the
+          text alone isn't a size guide.
+        endcomment
+        assign sg_key = block.settings.metafield_key | strip | default: 'size_guide'
+        capture sg_table
+          render 'alp-size-guide', product: product, key: sg_key
+        endcapture
+        assign sg_table = sg_table | strip
+        if sg_table != blank
+          assign body = block.settings.content | append: sg_table
+        endif
+        assign keep_empty = true
     endcase
-    if body == blank
+    if body == blank and keep_empty == false
       assign body = block.settings.content
     endif
   -%}
   {%- if body != blank -%}
-    <details class="alp-acc__item"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+    <details class="alp-acc__item"{% if block.settings.source == 'size_guide' %} id="size-guide"{% endif %}{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
       <summary class="alp-acc__head">{{ block.settings.title | escape }}<span class="alp-menu__pm" aria-hidden="true"></span></summary>
       <div class="alp-acc__body">{{ body }}</div>
     </details>

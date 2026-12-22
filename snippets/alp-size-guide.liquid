@@ -1,0 +1,69 @@
+{%- comment -%}
+  Size guide: garment measurements per size, from a product metafield
+  (custom.size_guide by default, multi-line text), drawn as a table. One line
+  per row, cells split by "|". The first line names the sizes, then one
+  measurement a line:
+
+    Size | XS | S | M | L | XL
+    Waist, relaxed | 70 | 74 | 78 | 82 | 86
+
+  A row left empty for every size is skipped (a slot waiting to be filled).
+  A row with some sizes but not all keeps the whole guide hidden, so a
+  half-graded table never shows; this outputs nothing then.
+
+  Accepts:
+  - product: {Object}
+  - key: {String} metafield key in the custom namespace (default size_guide)
+{%- endcomment -%}
+{%- liquid
+  assign sg_key = key | default: 'size_guide'
+  assign sg_raw = product.metafields.custom[sg_key].value | default: product.metafields.custom[sg_key]
+  assign sg_out = ''
+  if sg_raw != blank
+    assign sg_lines = sg_raw | newline_to_br | split: '<br />'
+    assign sg_head = ''
+    assign sg_n = 0
+    assign sg_rows = ''
+    assign sg_ok = true
+    for line in sg_lines
+      assign sg_line = line | strip
+      if sg_line == blank
+        continue
+      endif
+      assign cells = sg_line | split: '|'
+      if sg_n == 0
+        assign sg_n = cells.size | minus: 1
+        for i in (1..sg_n)
+          assign c = cells[i] | strip | escape
+          assign sg_head = sg_head | append: '<th scope="col">' | append: c | append: '</th>'
+        endfor
+        continue
+      endif
+      assign label = cells.first | strip | escape
+      if label == blank
+        continue
+      endif
+      assign filled = 0
+      assign tds = ''
+      for i in (1..sg_n)
+        assign c = cells[i] | strip | escape
+        if c != blank
+          assign filled = filled | plus: 1
+        endif
+        assign tds = tds | append: '<td>' | append: c | append: '</td>'
+      endfor
+      if filled == 0
+        continue
+      endif
+      if filled < sg_n
+        assign sg_ok = false
+        break
+      endif
+      assign sg_rows = sg_rows | append: '<tr><th scope="row">' | append: label | append: '</th>' | append: tds | append: '</tr>'
+    endfor
+    if sg_ok and sg_n > 0 and sg_rows != ''
+      assign sg_out = '<div class="alp-sg"><table class="alp-sg__table"><thead><tr><th scope="col"><span class="alp-vh">Measurement</span></th>' | append: sg_head | append: '</tr></thead><tbody>' | append: sg_rows | append: '</tbody></table></div>'
+    endif
+  endif
+-%}
+{{- sg_out -}}
