@@ -13,9 +13,9 @@
   Product (Dec 2026): once products are published, the button gives way
   to the featured product (set here, or the first one in the shop) on the
   photo: a small line, its name set large, and two buttons. Sold out with
-  pre-orders on: "First batch sold out · Pre-orders open", a flare
-  Pre-order straight to the product page's pre-order signup (#preorder)
-  and See the shorts. In stock: Shop now with the price.
+  pre-orders on: a flare Pre-order that drops the size-and-email signup
+  open right under the buttons (snippets/alp-preorder), and See the
+  shorts. In stock: Shop now with the price.
 
   The clip is deferred through alpine.js (data-alp-video) and the photo is its
   poster. A separate phone image lets the portrait crop differ.
@@ -106,12 +106,13 @@
         <h2 class="alp-hero__name"><a href="{{ hp.url }}">{{ hp_title | escape }}</a></h2>
         <div class="alp-hero__actions">
           {%- if hp_pre -%}
-            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-hero" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
           {%- elsif hp.available -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_shop | default: 'Shop now' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- endif -%}
           {%- if section.settings.feat_more != blank -%}<a class="alp-btn alp-hero__ghost" href="{{ hp.url }}">{{ section.settings.feat_more | escape }}</a>{%- endif -%}
         </div>
+        {%- if hp_pre -%}{%- render 'alp-preorder', product: hp, key: 'hero', tone: 'hero', source: 'home-hero' -%}{%- endif -%}
       </div>
     {%- elsif btn_label != blank and btn_link != blank -%}
       <a class="alp-hero__btn" href="{{ btn_link }}">{{ btn_label | escape }}</a>

@@ -509,12 +509,17 @@
   function signupResult(form, ok) {
     var btn = $('button[type="submit"]', form);
     if (btn) btn.classList.remove('is-busy');
+    /* A pre-order is confirmed by whichever answers yes first (our Worker or
+       Shopify); a later no from the other doesn't undo the thanks. */
+    if (form.hasAttribute('data-alp-done')) return;
+    var err = $('[data-alp-err]', form);
     if (ok) {
+      form.setAttribute('data-alp-done', '');
       $$('input:not([type="hidden"]), button, label', form).forEach(function (n) { n.hidden = true; });
+      if (err) err.hidden = true;
       var msg = $('[data-alp-ok]', form);
       if (msg) msg.hidden = false;
-    } else {
-      var err = $('[data-alp-err]', form);
+    } else if (!form.hasAttribute('data-alp-pre') || form.getAttribute('data-alp-worker') === 'fail') {
       if (err) err.hidden = false;
     }
   }
@@ -868,28 +873,34 @@
   });
   if (location.hash === '#waitlist') setTimeout(wlFocus, 0);
 
-  /* ── Pre-order (sold-out product page) ──
-     Pre-order beside Sold out opens the signup under the buy block
-     (#preorder) and puts the cursor in it; arriving with #preorder (from a
-     card or the home feature) opens it too. The size picked goes into the
-     signup's tags: pre-order-<product>-<size>, plus any one-value option. */
-  function preOpen(focus, arriving) {
-    var box = document.getElementById('preorder-panel');
+  /* ── Pre-order (sold-out products: snippets/alp-preorder) ──
+     A Pre-order button drops its signup open right under it (the panel named
+     by its aria-controls); pressed again, it folds away. On a phone's docked
+     buy bar the product page's signup opens as a sheet above the bar (CSS).
+     Arriving with #preorder (a shop card's link) opens the product page's.
+     The size picked goes into the Shopify signup's tags; every submit is
+     also recorded by our Worker (…/preorder), whose yes shows the thanks. */
+  function preOpen(box, focus, arriving) {
     if (!box) return false;
-    box.classList.add('is-open');
-    $$('[data-alp-pre-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
-    /* Scroll by hand, and only if the signup isn't already in view: under
-       the header at the top, above the docked buy bar (phones) at the foot.
-       Arriving from another page it's instant, not a slide. */
-    var r = box.getBoundingClientRect();
-    var hd = $('.alp-hd');
-    var top = (hd ? hd.getBoundingClientRect().bottom : 0) + 16;
-    var bar = $('.alp-buy.is-docked');
-    var foot = window.innerHeight - (bar ? bar.offsetHeight : 0) - 16;
-    if (r.top < top || r.bottom > foot) {
-      var by = r.top - top;
-      if (r.bottom - by > foot) by = Math.min(by, r.bottom - foot);
-      window.scrollTo({ top: Math.max(0, window.scrollY + by), behavior: arriving ? 'auto' : 'smooth' });
+    var open = arriving || !box.classList.contains('is-open');
+    box.classList.toggle('is-open', open);
+    $$('[data-alp-pre-toggle][aria-controls="' + box.id + '"]').forEach(function (b) {
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    if (!open) return true;
+    if (getComputedStyle(box).position !== 'fixed') {
+      /* Scroll by hand and only as much as needed: pressed, just enough to
+         show the bottom of what dropped open (never past its top); arriving,
+         the whole signup under the header, at once. */
+      var r = box.getBoundingClientRect();
+      var hd = $('.alp-hd');
+      var top = (hd ? hd.getBoundingClientRect().bottom : 0) + 16;
+      var bar = $('.alp-buy.is-docked');
+      var foot = window.innerHeight - (bar ? bar.offsetHeight : 0) - 16;
+      var by = 0;
+      if (arriving) { if (r.top < top || r.bottom > foot) by = r.top - top; }
+      else if (r.bottom > foot) by = Math.min(r.bottom - foot, r.top - top);
+      if (by > 0 || (arriving && by)) window.scrollTo({ top: Math.max(0, window.scrollY + by), behavior: arriving ? 'auto' : 'smooth' });
     }
     if (focus) {
       var first = $('input[type="radio"], input[type="email"]', box);
@@ -899,25 +910,62 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-alp-pre-toggle]');
-    if (a && preOpen(true, false)) e.preventDefault();
+    if (!a) return;
+    var box = document.getElementById(a.getAttribute('aria-controls') || '');
+    if (box && preOpen(box, true, false)) e.preventDefault();
   });
   if (location.hash === '#preorder') {
-    if (window.requestAnimationFrame) requestAnimationFrame(function () { preOpen(false, true); });
-    else preOpen(false, true);
+    var preArrive = function () { preOpen(document.getElementById('preorder-panel'), false, true); };
+    if (window.requestAnimationFrame) requestAnimationFrame(preArrive); else preArrive();
+  }
+  function prePicked(form) {
+    var picked = {};
+    $$('[data-alp-pre-opt]', form).forEach(function (fs) {
+      var r = $('input:checked', fs);
+      if (r) picked[fs.getAttribute('data-alp-pre-name') || 'Option'] = r.value;
+    });
+    return picked;
   }
   document.addEventListener('change', function (e) {
     var form = e.target.closest && e.target.closest('[data-alp-pre]');
     if (!form) return;
-    var picked = $$('[data-alp-pre-opt]', form).map(function (fs) {
-      var r = $('input:checked', fs);
-      return r ? r.value : '';
-    }).filter(Boolean);
+    var pk = prePicked(form);
+    var picked = Object.keys(pk).map(function (k) { return pk[k]; });
     var fixed = (form.getAttribute('data-alp-pre-fixed') || '').split('|').filter(Boolean);
     var key = [form.getAttribute('data-alp-pre-key')].concat(picked, fixed).join('-')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     var tags = $('input[name="contact[tags]"]', form);
     if (tags) tags.value = form.getAttribute('data-alp-pre-base') + (picked.length ? ', pre-order-' + key : '');
   });
+  /* Capture phase, beside the signup's own handler: the Shopify signup still
+     goes ahead (into the hidden frame); this records it with us as well. */
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest && e.target.closest('[data-alp-pre]');
+    if (!form || !window.fetch) return;
+    var email = $('input[type="email"]', form);
+    var api = (cfg('api') || 'https://map-api.bushriding.cc').replace(/\/$/, '');
+    form.setAttribute('data-alp-worker', 'pending');
+    fetch(api + '/preorder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        email: email ? email.value : '',
+        product: form.getAttribute('data-alp-pre-key') || '',
+        title: form.getAttribute('data-alp-pre-title') || '',
+        options: prePicked(form),
+        extra: (form.getAttribute('data-alp-pre-fixed') || '').split('|').filter(Boolean),
+        source: form.getAttribute('data-alp-pre-source') || '',
+        page: location.pathname
+      })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        form.setAttribute('data-alp-worker', d && d.ok ? 'ok' : 'fail');
+        if (d && d.ok) signupResult(form, true);
+      })
+      .catch(function () { form.setAttribute('data-alp-worker', 'fail'); });
+  }, true);
 
   /* ── Collection card video ──
      The first card on a collection page plays the product's video, silent

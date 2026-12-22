@@ -101,12 +101,13 @@
         {%- if statement != blank -%}<p class="alp-feat__line">{{ statement | escape | newline_to_br }}</p>{%- endif -%}
         <div class="alp-feat__actions">
           {%- if p.available == false and settings.alp_preorder -%}
-            <a class="alp-btn alp-btn--flare" href="{{ p.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+            <a class="alp-btn alp-btn--flare" href="{{ p.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-feat" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
           {%- else -%}
             <a class="alp-btn" href="{{ p.url }}">{{ section.settings.shop_label | default: 'Shop now' | escape }}</a>
           {%- endif -%}
           <a class="alp-btn alp-btn--line" href="{{ explore_url }}">{{ section.settings.explore_label | default: 'Explore more' | escape }}</a>
         </div>
+        {%- if p.available == false and settings.alp_preorder -%}{%- render 'alp-preorder', product: p, key: 'feat', source: 'home-feature' -%}{%- endif -%}
       </div>
     </div>
   </section>

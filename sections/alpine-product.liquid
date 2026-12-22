@@ -263,64 +263,7 @@
         </div>
       {%- endform -%}
 
-      {%- if pre_on -%}
-        {%- liquid
-          assign pre_tags = settings.alp_preorder_tags | default: 'pre-order'
-          assign pre_base = pre_tags | append: ', pre-order-' | append: product.handle
-          assign pre_fixed = ''
-          for option in product.options_with_values
-            if option.values.size == 1
-              assign pre_fixed = pre_fixed | append: '|' | append: option.values.first
-            endif
-          endfor
-          assign pre_thanks = settings.alp_preorder_thanks | default: "You're on the pre-order list."
-        -%}
-        {%- comment -%}
-          Its id isn't "preorder" on purpose: links say #preorder, and with
-          no element of that name the browser doesn't jump to it on arrival
-          (it can't, inside the sticky desktop column: it runs to the foot of
-          the page). alpine.js opens it and scrolls just enough instead.
-        {%- endcomment -%}
-        <div class="alp-pre" id="preorder-panel">
-          {%- comment -%}
-            A Shopify customer signup like the waitlist (alpine.js sends it in
-            the background and thanks in place). The size picked goes into its
-            tags: pre-order-<product>-<size>, plus any one-value option.
-          {%- endcomment -%}
-          {%- form 'customer', id: 'PreOrderForm', class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed -%}
-            <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
-            {%- if form.posted_successfully? -%}
-              <p class="alp-pre__ok" role="status" data-alp-ok>{{ pre_thanks | escape }}</p>
-            {%- else -%}
-              <p class="alp-pre__ok" role="status" data-alp-ok hidden>{{ pre_thanks | escape }}</p>
-              {%- if settings.alp_preorder_line != blank -%}<p class="alp-pre__line">{{ settings.alp_preorder_line | escape }}</p>{%- endif -%}
-              {%- for option in product.options_with_values -%}
-                {%- if option.values.size > 1 -%}
-                  {%- assign pre_i = forloop.index0 -%}
-                  {%- assign pre_name = option.name | downcase -%}
-                  <fieldset class="alp-buy__opt alp-pre__opt" data-alp-pre-opt>
-                    <legend class="alp-buy__opthead">
-                      <span><b class="alp-buy__optname">{% if pre_name == 'color' %}Colour{% else %}{{ option.name | escape }}{% endif %}</b></span>
-                      {%- unless pre_name contains 'colo' -%}{%- if size_url != blank -%}<a href="{{ size_url }}">Size guide</a>{%- endif -%}{%- endunless -%}
-                    </legend>
-                    <div class="alp-buy__tiles" style="--n: {{ option.values.size | at_most: 6 }}">
-                      {%- for value in option.values -%}
-                        <label class="alp-tile"><input type="radio" name="pre-opt-{{ pre_i }}" value="{{ value | escape }}"{% if forloop.first %} required{% endif %}><span>{{ value | escape }}</span></label>
-                      {%- endfor -%}
-                    </div>
-                  </fieldset>
-                {%- endif -%}
-              {%- endfor -%}
-              <label class="alp-vh" for="PreOrderForm-email">Email address</label>
-              <div class="alp-pre__row">
-                <input class="alp-signup__input" id="PreOrderForm-email" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false" required>
-                <button class="alp-signup__btn alp-pre__go" type="submit">{{ settings.alp_preorder_submit | default: 'Join the pre-order list' | escape }}</button>
-              </div>
-              <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That email didn't go through. Mind checking it?</p>
-            {%- endif -%}
-          {%- endform -%}
-        </div>
-      {%- endif -%}
+      {%- if pre_on -%}{%- render 'alp-preorder', product: product, key: '', source: 'product' -%}{%- endif -%}
 
       {%- if mf.statement == blank and section.settings.description_as_statement == false and product.description != blank -%}
         <div class="alp-pdp__desc">{{ product.description }}</div>

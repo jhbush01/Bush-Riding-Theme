@@ -1324,7 +1324,34 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-buy__actions .alp-btn { padding: 16px; font-size: 14px; }
 .alp-buy__actions .alp-btn:only-child { grid-column: 1 / -1; }
 /* Pre-order (sold out): opens a size-and-email signup under the buy block. */
-.alp-pre { display: none; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); }
+.alp-pre { display: none; width: 100%; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); text-align: left; }
+.alp-feat__text .alp-pre { max-width: 420px; }
+/* Over the hero photo: bone type, a faint rule, the submit in flare. */
+.alp-pre--hero { max-width: 460px; margin: 4px auto 0; border-top-color: color-mix(in srgb, var(--alp-bg) 40%, transparent); color: var(--alp-bg); }
+.alp-pre--hero :is(.alp-pre__line, .alp-pre__ok, .alp-buy__opthead, .alp-buy__opthead a, .alp-signup__err) { color: var(--alp-bg); }
+.alp-pre--hero .alp-tile span { border-color: var(--alp-bg); }
+.alp-pre--hero .alp-signup__input { border-color: #fff; }
+.alp-pre--hero .alp-pre__go { background: var(--alp-flare); border-color: var(--alp-flare); color: var(--alp-ink); }
+.alp-pre--hero .alp-pre__go:hover { color: color-mix(in srgb, var(--alp-ink) 70%, transparent); }
+/* With the signup open the photo grows to fit instead of cropping it (a
+   short phone can't hold the name, buttons and signup in one screen): the
+   text drops into the flow, centred while there's room. */
+.alp-hero:has(.alp-pre--hero.is-open) { height: auto !important; min-height: calc(100svh - var(--alp-mq, 0px)); }
+.alp-hero:has(.alp-pre--hero.is-open) .alp-hero__centre {
+  position: relative; inset: auto; min-height: inherit;
+  padding: calc(var(--alp-hd) + 28px) 24px 36px;
+}
+.alp-hero:has(.alp-pre--hero.is-open) .alp-hero__feat { position: relative; left: auto; top: auto !important; transform: none; margin: 0 auto; }
+/* Phones: pressed in the docked buy bar, the product page's signup opens as
+   a sheet just above the bar instead of somewhere up the page. */
+@media (max-width: 749px) {
+  .alp-buy.is-docked ~ .alp-pre.is-open {
+    position: fixed; left: 0; right: 0; bottom: calc(var(--alp-bar, 0px) - 16px); z-index: 29;
+    margin: 0; padding: 18px 18px 20px; max-height: 72svh; overflow-y: auto;
+    background: var(--alp-bg); border-top: 1px solid var(--alp-ink);
+    box-shadow: 0 -10px 24px rgba(47, 47, 38, 0.18);
+  }
+}
 .alp-pre.is-open, .alp-pre:has(:target) { display: block; }
 /* Desktop: the buy column is sticky; with the signup open it can be taller
    than the screen, and a sticky column's foot is only reachable at the end
