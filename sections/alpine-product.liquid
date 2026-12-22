@@ -257,7 +257,7 @@
           {%- else -%}
             <button class="alp-btn alp-buy__add" type="button" disabled>Sold out</button>
             {%- if pre_on -%}
-              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder-panel" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
             {%- endif -%}
           {%- endif -%}
         </div>
@@ -275,7 +275,13 @@
           endfor
           assign pre_thanks = settings.alp_preorder_thanks | default: "You're on the pre-order list."
         -%}
-        <div class="alp-pre" id="preorder">
+        {%- comment -%}
+          Its id isn't "preorder" on purpose: links say #preorder, and with
+          no element of that name the browser doesn't jump to it on arrival
+          (it can't, inside the sticky desktop column: it runs to the foot of
+          the page). alpine.js opens it and scrolls just enough instead.
+        {%- endcomment -%}
+        <div class="alp-pre" id="preorder-panel">
           {%- comment -%}
             A Shopify customer signup like the waitlist (alpine.js sends it in
             the background and thanks in place). The size picked goes into its

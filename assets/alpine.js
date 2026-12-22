@@ -873,12 +873,24 @@
      (#preorder) and puts the cursor in it; arriving with #preorder (from a
      card or the home feature) opens it too. The size picked goes into the
      signup's tags: pre-order-<product>-<size>, plus any one-value option. */
-  function preOpen(focus) {
-    var box = document.getElementById('preorder');
+  function preOpen(focus, arriving) {
+    var box = document.getElementById('preorder-panel');
     if (!box) return false;
     box.classList.add('is-open');
     $$('[data-alp-pre-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
-    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    /* Scroll by hand, and only if the signup isn't already in view: under
+       the header at the top, above the docked buy bar (phones) at the foot.
+       Arriving from another page it's instant, not a slide. */
+    var r = box.getBoundingClientRect();
+    var hd = $('.alp-hd');
+    var top = (hd ? hd.getBoundingClientRect().bottom : 0) + 16;
+    var bar = $('.alp-buy.is-docked');
+    var foot = window.innerHeight - (bar ? bar.offsetHeight : 0) - 16;
+    if (r.top < top || r.bottom > foot) {
+      var by = r.top - top;
+      if (r.bottom - by > foot) by = Math.min(by, r.bottom - foot);
+      window.scrollTo({ top: Math.max(0, window.scrollY + by), behavior: arriving ? 'auto' : 'smooth' });
+    }
     if (focus) {
       var first = $('input[type="radio"], input[type="email"]', box);
       if (first) first.focus({ preventScroll: true });
@@ -887,9 +899,12 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-alp-pre-toggle]');
-    if (a && preOpen(true)) e.preventDefault();
+    if (a && preOpen(true, false)) e.preventDefault();
   });
-  if (location.hash === '#preorder') setTimeout(function () { preOpen(false); }, 0);
+  if (location.hash === '#preorder') {
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { preOpen(false, true); });
+    else preOpen(false, true);
+  }
   document.addEventListener('change', function (e) {
     var form = e.target.closest && e.target.closest('[data-alp-pre]');
     if (!form) return;

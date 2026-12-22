@@ -1324,21 +1324,25 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-buy__actions .alp-btn { padding: 16px; font-size: 14px; }
 .alp-buy__actions .alp-btn:only-child { grid-column: 1 / -1; }
 /* Pre-order (sold out): opens a size-and-email signup under the buy block. */
-.alp-pre { display: none; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); scroll-margin: 96px 0; }
-.alp-pre.is-open, .alp-pre:target, .alp-pre:has(:target) { display: block; }
+.alp-pre { display: none; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); }
+.alp-pre.is-open, .alp-pre:has(:target) { display: block; }
+/* Desktop: the buy column is sticky; with the signup open it can be taller
+   than the screen, and a sticky column's foot is only reachable at the end
+   of the photos. So it scrolls with the page while the signup is open. */
+@media (min-width: 750px) {
+  .alp-pdp__info:has(.alp-pre.is-open) { position: relative; top: auto; }
+}
 .alp-pre__form { display: flex; flex-direction: column; gap: 16px; }
 .alp-pre__line { margin: 0; font-size: 14px; line-height: 1.5; }
-.alp-pre__row { display: flex; }
-.alp-pre__row .alp-signup__input { flex: 1; min-width: 0; }
-.alp-pre__go { white-space: nowrap; }
+/* The email field full width with the button under it: side by side, the
+   narrow buy column squeezed the field. */
+.alp-pre__row { display: flex; flex-direction: column; gap: 8px; }
+.alp-pre__row .alp-signup__input { width: 100%; }
+.alp-pre__go { width: 100%; }
 .alp-pre__ok { margin: 0; font: 600 16px/1.4 var(--alp-font-display); }
 /* Signed up: only the thank-you line stays. */
 .alp-pre__form:has(> [data-alp-ok]:not([hidden])) > :not([data-alp-ok]) { display: none; }
 .alp-pcard__pre, .alp-card__pre { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 749px) {
-  .alp-pre__row { flex-direction: column; gap: 8px; }
-  .alp-pre__go { width: 100%; }
-}
 @media (min-width: 750px) { .alp-buy__actions { grid-template-columns: 1fr; } }
 
 /* Temperature range and weather conditions */
