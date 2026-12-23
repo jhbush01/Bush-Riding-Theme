@@ -1,0 +1,174 @@
+{%- comment -%}
+  Structured data (schema.org JSON-LD): who Bush Riding is, what each product
+  is, its price and pre-order status, its FAQ, and each ride recap. Search
+  engines and AI assistants read it; visitors don't see it.
+
+  Everything comes from the store, so it follows the page: the product's own
+  title, description, photos, sizes and prices, custom.faq, and the pre-order
+  check in snippets/alp-presale. Rendered once, from layout/theme.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign org_id = shop.url | append: '/#organization'
+  assign instagram = settings.alp_instagram_url | default: 'https://www.instagram.com/bushriding'
+  assign strava = settings.alp_strava_url | default: 'https://www.strava.com/clubs/1814797'
+  assign logo = 'Bush-Riding-Logo-4.png' | file_url | prepend: 'https:'
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": {{ org_id | json }},
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "logo": {{ logo | json }},
+  "description": "Bush Riding is an Australian gravel clothing brand from the Glass House Mountains, Queensland. It makes loose, comfortable riding kit that doesn't look like race kit.",
+  "address": { "@type": "PostalAddress", "addressRegion": "QLD", "addressCountry": "AU" },
+  "sameAs": [{{ instagram | json }}, {{ strava | json }}]
+}
+</script>
+{%- if template.name == 'index' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "publisher": { "@id": {{ org_id | json }} }
+}
+</script>
+{%- endif -%}
+{%- if template.name == 'product' and product != blank -%}
+  {%- liquid
+    assign page = shop.url | append: product.url
+    assign desc = product.description | replace: '</p>', ' </p>' | strip_html | strip_newlines | strip
+    assign size_i = -1
+    assign colour_i = -1
+    for o in product.options_with_values
+      assign o_name = o.name | downcase
+      if o_name contains 'size'
+        assign size_i = forloop.index0
+      elsif o_name contains 'colo'
+        assign colour_i = forloop.index0
+      endif
+    endfor
+    assign gender = ''
+    if product.title contains 'Women'
+      assign gender = 'female'
+    elsif product.title contains 'Men'
+      assign gender = 'male'
+    endif
+  %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProductGroup",
+  "@id": {{ page | append: '#product' | json }},
+  "productGroupID": {{ product.id | append: '' | json }},
+  "name": {{ product.title | json }},
+  "description": {{ desc | json }},
+  "url": {{ page | json }},
+  "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+  "category": {{ product.type | json }},
+  "image": [{% for img in product.images limit: 2 %}{{ img | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %}, {% endunless %}{% endfor %}],
+  {%- if gender != blank %}
+  "audience": { "@type": "PeopleAudience", "suggestedGender": {{ gender | json }} },
+  {%- endif %}
+  "variesBy": ["https://schema.org/size"],
+  "hasVariant": [
+    {%- for v in product.variants %}
+    {%- capture v_pre -%}{%- render 'alp-presale', variant: v -%}{%- endcapture -%}
+    {%- liquid
+      assign stock = 'https://schema.org/OutOfStock'
+      if v_pre == '1'
+        assign stock = 'https://schema.org/PreOrder'
+      elsif v.available
+        assign stock = 'https://schema.org/InStock'
+      endif
+      assign v_name = product.title
+      unless product.has_only_default_variant
+        assign v_name = product.title | append: ' - ' | append: v.title
+      endunless
+      assign v_img = v.featured_image | default: product.featured_image
+    %}
+    {
+      "@type": "Product",
+      "name": {{ v_name | json }},
+      "description": {{ desc | json }},
+      {%- if v_img != blank %}
+      "image": {{ v_img | image_url: width: 1200 | prepend: 'https:' | json }},
+      {%- endif %}
+      {%- if size_i >= 0 %}
+      "size": {{ v.options[size_i] | json }},
+      {%- endif %}
+      {%- if colour_i >= 0 %}
+      "color": {{ v.options[colour_i] | json }},
+      {%- endif %}
+      {%- if v.sku != blank %}
+      "sku": {{ v.sku | json }},
+      {%- endif %}
+      "offers": {
+        "@type": "Offer",
+        "url": {{ shop.url | append: v.url | json }},
+        "price": {{ v.price | divided_by: 100.0 | json }},
+        "priceCurrency": {{ cart.currency.iso_code | json }},
+        "availability": {{ stock | json }},
+        "itemCondition": "https://schema.org/NewCondition",
+        "seller": { "@id": {{ org_id | json }} }
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>
+  {%- liquid
+    assign faq = product.metafields.custom.faq
+    assign faq_count = 0
+  -%}
+  {%- if faq != blank -%}
+    {%- assign faq_html = faq | metafield_tag -%}
+    {%- assign faq_items = faq_html | split: '<p>' -%}
+    {%- capture faq_json -%}
+      {%- for item in faq_items -%}
+        {%- if item contains '</strong>' -%}
+          {%- assign q = item | split: '</strong>' | first | strip_html | strip_newlines | strip -%}
+          {%- assign a = item | split: '</strong>' | last | strip_html | strip_newlines | strip -%}
+          {%- if faq_count > 0 -%}, {% endif -%}
+          { "@type": "Question", "name": {{ q | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ a | json }} } }
+          {%- assign faq_count = faq_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if faq_count > 0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": {{ page | append: '#faq' | json }},
+  "mainEntity": [{{ faq_json }}]
+}
+</script>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if template.name == 'article' and article != blank %}
+{%- assign story = shop.url | append: article.url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": {{ story | append: '#article' | json }},
+  "mainEntityOfPage": {{ story | json }},
+  "url": {{ story | json }},
+  "headline": {{ article.title | json }},
+  {%- if article.excerpt != blank %}
+  "description": {{ article.excerpt | strip_html | strip_newlines | strip | json }},
+  {%- endif %}
+  {%- if article.image != blank %}
+  "image": {{ article.image | image_url: width: 1600 | prepend: 'https:' | json }},
+  {%- endif %}
+  "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": { "@type": "Person", "name": {{ article.author | json }} },
+  "publisher": { "@id": {{ org_id | json }} }
+}
+</script>
+{%- endif -%}
