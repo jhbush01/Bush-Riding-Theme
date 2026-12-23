@@ -49,7 +49,7 @@
             "place": "details",
             "source": "metafield",
             "metafield_key": "features",
-            "content": "<ul><li>Ultra-lightweight, durable nylon outer shell</li><li>Moisture-wicking nylon inner lining</li><li>Rear zipper pocket</li></ul>",
+            "content": "",
             "open": false
           }
         },
@@ -107,6 +107,17 @@
             "content": "<p>Garment measurements in cm, taken with the shorts laid flat and doubled for the ones that go around you. To compare, lay a pair that fits you flat and measure the same way.</p>",
             "open": false
           }
+        },
+        "faq": {
+          "type": "accordion",
+          "settings": {
+            "title": "FAQ",
+            "place": "details",
+            "source": "metafield",
+            "metafield_key": "faq",
+            "content": "",
+            "open": false
+          }
         }
       },
       "block_order": [
@@ -115,6 +126,7 @@
         "features",
         "composition_care",
         "warranty",
+        "faq",
         "size_guide",
         "help",
         "shipping"

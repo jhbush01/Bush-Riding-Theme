@@ -297,7 +297,7 @@
 
       {%- if pre_on -%}{%- render 'alp-preorder', product: product, key: '', source: 'product' -%}{%- endif -%}
 
-      {%- if mf.statement == blank and section.settings.description_as_statement == false and product.description != blank -%}
+      {%- if section.settings.description_as_statement == false and product.description != blank -%}
         <div class="alp-pdp__desc">{{ product.description }}</div>
       {%- endif -%}
 
