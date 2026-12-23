@@ -117,7 +117,9 @@ most of the work — text and icon as support. Show, don't tell.
   works before a rides page exists.
   The product page (`sections/alpine-product.liquid`, Satisfy reference
   layout) reads product metafields in the `custom` namespace — statement,
-  spec_pills, story_lines, model_note, silhouette, and the
+  spec_pills, story_lines, feature_rows (a list of Product feature
+  metaobjects — title, words, photo — shown under the carousel; no photo =
+  words only), model_note, silhouette, and the
   accordion fields usage/technology/features/composition_care/warranty —
   and hides each block while its field is empty. The list is in the
   section's header comment. The info column is kept simple on purpose

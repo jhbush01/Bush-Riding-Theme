@@ -19,6 +19,7 @@
     custom.statement        multi-line text   — the big line under the carousel
     custom.spec_pills       list of single-line text — 124g · FLATLOCK SEAMS…
     custom.story_lines      list of multi-line text — a line after each photo row
+    custom.feature_rows     list of Product feature — title, words, photo under the carousel
     custom.model_note       single-line text  — "Jarrod is 180cm and wears M."
     custom.silhouette       collection        — what "Shop the silhouette" opens
     custom.usage, custom.technology, custom.features,
@@ -89,6 +90,8 @@
           <p class="alp-gal__count" aria-live="polite"><span data-alp-slide-n>1</span> / {{ shown }}</p>
         {%- endif -%}
       </div>
+
+      {%- render 'alp-features', product: product -%}
 
       {%- comment -%} ── The story ── {%- endcomment -%}
       <div class="alp-pdp__story">

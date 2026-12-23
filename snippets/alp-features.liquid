@@ -1,0 +1,28 @@
+{%- comment -%}
+  The features under the product page's carousel: a title, a few words and a
+  photo each, in the order set on the product.
+
+  Reads custom.feature_rows, a list of "Product feature" metaobjects (title,
+  text, photo). A feature with no photo shows as words only, never as an empty
+  frame. Nothing is shown while the list is empty.
+  product
+{%- endcomment -%}
+{%- assign rows = product.metafields.custom.feature_rows.value -%}
+{%- if rows != blank -%}
+  <div class="alp-pfeats">
+    {%- for row in rows -%}
+      {%- assign photo = row.photo.value -%}
+      <section class="alp-pfeat{% if photo != blank %} alp-pfeat--photo{% endif %}">
+        {%- if photo != blank -%}
+          <div class="alp-pfeat__media">
+            {{ photo | image_url: width: 1600 | image_tag: class: 'alp-pfeat__img', loading: 'lazy', widths: '400, 700, 1000, 1600', sizes: '(min-width: 750px) 32vw, 100vw', alt: photo.alt }}
+          </div>
+        {%- endif -%}
+        <h2 class="alp-pfeat__title">{{ row.title.value | escape }}</h2>
+        {%- if row.text.value != blank -%}
+          <div class="alp-pfeat__text">{{ row.text.value | escape | newline_to_br }}</div>
+        {%- endif -%}
+      </section>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

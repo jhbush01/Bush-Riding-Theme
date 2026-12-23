@@ -1246,6 +1246,21 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-gal__arrow--next { right: 8px; }
 .alp-gal__count { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 13px; color: var(--alp-muted); font-variant-numeric: tabular-nums; }
 
+/* Features under the carousel (snippets/alp-features) — title beside words;
+   once a feature has its photo, the photo sits beside both. */
+.alp-pfeats { margin-top: 64px; border-bottom: 1px solid var(--alp-line); }
+.alp-pfeat {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px;
+  padding: 28px 0; border-top: 1px solid var(--alp-line);
+}
+.alp-pfeat__title { font: 600 28px/1.15 var(--alp-font-display); }
+.alp-pfeat__text { max-width: 52ch; font: 16px/1.6 var(--alp-font-ui); }
+.alp-pfeat--photo { grid-template-rows: 1fr auto auto 1fr; }
+.alp-pfeat__media { grid-row: 1 / -1; aspect-ratio: 4 / 5; background: var(--alp-card); overflow: hidden; }
+.alp-pfeat__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.alp-pfeat--photo .alp-pfeat__title { grid-area: 2 / 2; }
+.alp-pfeat--photo .alp-pfeat__text { grid-area: 3 / 2; margin-top: 14px; }
+
 /* The story — statement, more photos, model caption */
 .alp-pdp__statement {
   margin: 0 !important; padding: 96px 0 72px; max-width: 30ch;
@@ -1478,6 +1493,7 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   .alp-pdp__left { display: contents; }
   .alp-gal { order: 1; }
   .alp-pdp__info { order: 2; }
+  .alp-pfeats { order: 3; }
   .alp-pdp__story { order: 3; }
   .alp-pdp__details { order: 4; }
   /* Square, full width: the whole photo on the first screen with the title
@@ -1486,6 +1502,11 @@ body.alp-hd-away .alp-cat__head { top: 0; }
   .alp-gal__arrow { padding: 12px 6px; }
   .alp-gal__arrow svg { height: 40px; }
   .alp-pdp__info { position: static; max-width: none; padding: 28px 18px; gap: 18px; }
+  .alp-pfeats { margin: 12px 18px 0; }
+  .alp-pfeat { display: block; padding: 22px 0; }
+  .alp-pfeat__title { font-size: 22px; }
+  .alp-pfeat__text, .alp-pfeat--photo .alp-pfeat__text { margin-top: 8px; font-size: 15px; }
+  .alp-pfeat__media { margin-bottom: 18px; }
   .alp-pdp__title { font-size: 28px; }
   .alp-pdp__price { font-size: 20px; }
   .alp-pills li { padding: 9px 14px; font-size: 12px; }
