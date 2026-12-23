@@ -43,6 +43,13 @@
     endif
   endfor
   assign pre_thanks = settings.alp_preorder_thanks | default: "You're on the pre-order list."
+  assign pre_line = settings.alp_preorder_line
+  assign pre_submit = settings.alp_preorder_submit | default: "Join the pre-order list"
+  if product.tags contains "coming-soon"
+    assign pre_thanks = settings.alp_soon_thanks | default: "You're on the list. We'll email you when your size is ready."
+    assign pre_line = settings.alp_soon_line | default: "No payment now. Pick your size and we'll email you when they're ready."
+    assign pre_submit = settings.alp_soon_button | default: "Notify me"
+  endif
 -%}
 {%- capture size_url -%}{%- render 'alp-link', to: 'size_guide' -%}{%- endcapture -%}
 {%- assign size_url = size_url | strip -%}
@@ -56,7 +63,7 @@
       <p class="alp-pre__ok" role="status" data-alp-ok>{{ pre_thanks | escape }}</p>
     {%- else -%}
       <p class="alp-pre__ok" role="status" data-alp-ok hidden>{{ pre_thanks | escape }}</p>
-      {%- if settings.alp_preorder_line != blank -%}<p class="alp-pre__line">{{ settings.alp_preorder_line | escape }}</p>{%- endif -%}
+      {%- if pre_line != blank -%}<p class="alp-pre__line">{{ pre_line | escape }}</p>{%- endif -%}
       {%- for option in product.options_with_values -%}
         {%- if option.values.size > 1 -%}
           {%- assign pre_i = forloop.index0 -%}
@@ -77,7 +84,7 @@
       <label class="alp-vh" for="{{ form_id }}-email">Email address</label>
       <div class="alp-pre__row">
         <input class="alp-signup__input" id="{{ form_id }}-email" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false" required>
-        <button class="alp-signup__btn alp-pre__go" type="submit">{{ settings.alp_preorder_submit | default: 'Join the pre-order list' | escape }}</button>
+        <button class="alp-signup__btn alp-pre__go" type="submit">{{ pre_submit | escape }}</button>
       </div>
       <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That didn't go through. Mind checking your email and trying again?</p>
     {%- endif -%}

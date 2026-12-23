@@ -207,7 +207,8 @@
         }
       }
     },
-    "alp_presale_ship": "Estimated to ship March 2027"
+    "alp_presale_ship": "Estimated to ship March 2027",
+    "alp_presale_notice": "We're finalising sizes now. You pay at checkout, and we'll email you when your order is on its way."
   },
   "presets": {
     "Dawn": {

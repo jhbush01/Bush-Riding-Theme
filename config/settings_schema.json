@@ -229,6 +229,34 @@
         "default": "You're on the pre-order list. We'll email you first when your size lands."
       },
       {
+        "type": "paragraph",
+        "content": "A product tagged coming-soon that nobody can buy yet uses these words instead."
+      },
+      {
+        "type": "text",
+        "id": "alp_soon_label",
+        "label": "Coming soon: status",
+        "default": "Coming soon"
+      },
+      {
+        "type": "text",
+        "id": "alp_soon_button",
+        "label": "Coming soon: button",
+        "default": "Notify me"
+      },
+      {
+        "type": "text",
+        "id": "alp_soon_line",
+        "label": "Coming soon: line above the form",
+        "default": "No payment now. Pick your size and we'll email you when they're ready."
+      },
+      {
+        "type": "text",
+        "id": "alp_soon_thanks",
+        "label": "Coming soon: thank-you line",
+        "default": "You're on the list. We'll email you when your size is ready."
+      },
+      {
         "type": "header",
         "content": "Pre-order sale (selling before stock arrives)"
       },

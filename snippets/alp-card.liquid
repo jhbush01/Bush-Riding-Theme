@@ -62,7 +62,7 @@
   <p class="alp-card__cap">
     <a href="{{ product.url }}" class="alp-card__name">{{ name | escape }}</a>
     {%- capture card_pre -%}{%- render 'alp-presale', product: product -%}{%- endcapture -%}
-    <span class="alp-card__price">{% if product.available %}{{ price }}{% if card_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}Sold out{% if settings.alp_preorder %} · <a class="alp-card__pre" href="{{ product.url }}#preorder">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>{% endif %}{% endif %}</span>
+    <span class="alp-card__price">{% if product.available %}{{ price }}{% if card_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}{% render 'alp-stock-words', product: product, part: 'status' %}{% if settings.alp_preorder %} · <a class="alp-card__pre" href="{{ product.url }}#preorder">{% render 'alp-stock-words', product: product, part: 'button' %}</a>{% endif %}{% endif %}</span>
     {%- if dots -%}
       {%- for o in product.options_with_values -%}
         {%- assign oname = o.name | downcase -%}

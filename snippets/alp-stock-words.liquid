@@ -1,0 +1,28 @@
+{%- comment -%}
+  The words for a product nobody can buy right now.
+
+  Normally that's "Sold out" beside the Pre-order button. A product tagged
+  coming-soon hasn't been released yet, so it says "Coming soon" beside
+  "Notify me" instead. Both open the same size-and-email signup. The words
+  are in Theme settings → Pre-order.
+
+  - product: {Object} the product
+  - part: {String} 'status' or 'button'
+{%- endcomment -%}
+{%- liquid
+  assign soon = false
+  if product.available == false and product.tags contains 'coming-soon'
+    assign soon = true
+  endif
+  if part == 'button'
+    if soon
+      echo settings.alp_soon_button | default: 'Notify me' | escape
+    else
+      echo settings.alp_preorder_label | default: 'Pre-order' | escape
+    endif
+  elsif soon
+    echo settings.alp_soon_label | default: 'Coming soon' | escape
+  else
+    echo 'Sold out'
+  endif
+-%}

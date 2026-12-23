@@ -141,7 +141,7 @@
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ section.settings.feat_label_1 | default: hp.title | escape }}</a>
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp2.url }}">{{ section.settings.feat_label_2 | default: hp2.title | escape }}</a>
           {%- elsif hp_pre -%}
-            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-hero" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+            <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}#preorder" data-alp-pre-toggle aria-controls="preorder-hero" aria-expanded="false">{% render 'alp-stock-words', product: hp, part: 'button' %}</a>
           {%- elsif hp_sale == '1' -%}
             <a class="alp-btn alp-btn--flare alp-hero__go" href="{{ hp.url }}">{{ settings.alp_presale_label | default: 'Pre-order' | escape }} · {{ hp.price | money_without_trailing_zeros }}</a>
           {%- elsif hp.available -%}

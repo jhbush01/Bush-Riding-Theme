@@ -287,9 +287,9 @@
               <span data-alp-add-label data-normal="Buy now" data-pre="{{ settings.alp_presale_label | default: 'Pre-order' | escape }} now">{% if cur_pre == '1' %}{{ settings.alp_presale_label | default: 'Pre-order' | escape }} now{% else %}Buy now{% endif %}</span> · {{ price }}
             </button>
           {%- else -%}
-            <button class="alp-btn alp-buy__add" type="button" disabled>Sold out</button>
+            <button class="alp-btn alp-buy__add" type="button" disabled>{% render 'alp-stock-words', product: product, part: 'status' %}</button>
             {%- if pre_on -%}
-              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder-panel" aria-expanded="false">{{ settings.alp_preorder_label | default: 'Pre-order' | escape }}</a>
+              <a class="alp-btn alp-btn--flare alp-buy__pre" href="#preorder" data-alp-pre-toggle aria-controls="preorder-panel" aria-expanded="false">{% render 'alp-stock-words', product: product, part: 'button' %}</a>
             {%- endif -%}
           {%- endif -%}
         </div>
