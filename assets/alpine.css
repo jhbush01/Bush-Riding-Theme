@@ -1399,8 +1399,9 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-pre__row .alp-signup__input { width: 100%; }
 .alp-pre__go { width: 100%; }
 .alp-pre__ok { margin: 0; font: 600 16px/1.4 var(--alp-font-display); }
-/* Shopify's spam-protection line, in place of its floating hCaptcha logo. */
-.alp-captcha { flex-basis: 100%; margin: 4px 0 0; font-size: 11px; line-height: 1.45; color: var(--alp-muted); }
+/* Shopify's spam-protection line, in place of its floating hCaptcha logo:
+   as small as stays readable. */
+.alp-captcha { flex-basis: 100%; margin: 2px 0 0; font-size: 10px; line-height: 1.35; color: var(--alp-muted); }
 .alp-captcha a { color: inherit; text-decoration: underline; }
 .alp-pre--hero .alp-captcha, .alp-signup--hero .alp-captcha { color: color-mix(in srgb, var(--alp-bg) 80%, transparent); }
 /* Signed up: only the thank-you line stays. */
