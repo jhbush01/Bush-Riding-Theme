@@ -47,6 +47,6 @@
     >
     <button class="alp-signup__btn" type="submit">{{ label | default: 'Subscribe' }}</button>
     <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That email didn't go through. Mind checking it?</p>
-    <p class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>
+    <div class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
   {%- endif -%}
 {%- endform -%}

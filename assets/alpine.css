@@ -1400,8 +1400,11 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-pre__go { width: 100%; }
 .alp-pre__ok { margin: 0; font: 600 16px/1.4 var(--alp-font-display); }
 /* Shopify's spam-protection line, in place of its floating hCaptcha logo:
-   as small as stays readable. */
-.alp-captcha { flex-basis: 100%; margin: 2px 0 0; font-size: 10px; line-height: 1.35; color: var(--alp-muted); }
+   as small as stays readable. Shopify's text comes in its own <p>, so this
+   is a div and the size is set on everything inside it. */
+.alp-captcha { flex-basis: 100%; margin: 2px 0 0; }
+.alp-captcha, .alp-captcha * { font-size: 10px !important; line-height: 1.35 !important; color: var(--alp-muted); }
+.alp-captcha p { margin: 0 !important; }
 .alp-captcha a { color: inherit; text-decoration: underline; }
 .alp-pre--hero .alp-captcha, .alp-signup--hero .alp-captcha { color: color-mix(in srgb, var(--alp-bg) 80%, transparent); }
 /* Signed up: only the thank-you line stays. */

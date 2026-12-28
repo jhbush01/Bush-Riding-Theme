@@ -77,7 +77,7 @@
           {%- if form.errors -%}That didn't send. Check your email address and message, then try again.{%- endif -%}
         </p>
         <button class="alp-btn alp-contact__send" type="submit">{{ s.send_label | escape }}</button>
-        <p class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>
+        <div class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
       {%- endif -%}
     {%- endform -%}
 
