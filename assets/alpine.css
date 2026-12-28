@@ -1332,14 +1332,10 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-buy__actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .alp-buy__actions .alp-btn { padding: 16px; font-size: 14px; }
 .alp-buy__actions .alp-btn:only-child { grid-column: 1 / -1; }
-/* Pre-order sale: said plainly above the buttons (a flare rule down its
-   side); tucked away while the bar is docked on a phone (its buttons say
-   Pre-order). */
-.alp-buy__presale { padding: 12px 14px; border-left: 3px solid var(--alp-flare); background: color-mix(in srgb, var(--alp-flare) 14%, transparent); font: 13px/1.5 var(--alp-font-ui); }
-.alp-buy__presale p { margin: 0; }
-.alp-buy__presale p + p { margin-top: 4px; }
-.alp-buy__presale-head { font-size: 14px; }
-.alp-buy.is-docked .alp-buy__presale { display: none; }
+/* When it ships: one line above the buttons, in olive Aktiv Grotesk caps;
+   tucked away while the bar is docked on a phone. */
+.alp-buy__ship { margin: 0; font: 600 14px/1.3 var(--alp-font-display); text-transform: uppercase; color: var(--alp-olive); }
+.alp-buy__ship[hidden], .alp-buy.is-docked .alp-buy__ship { display: none; }
 .alp-feat__ship { margin: -4px 0 0; font: 14px/1.4 var(--alp-font-ui); }
 .alp-line__prop { color: var(--alp-ink); font-weight: 600; }
 /* Pre-order (sold out): opens a size-and-email signup under the buy block. */

@@ -257,12 +257,19 @@
         "default": "You're on the list. We'll email you when your size is ready."
       },
       {
+        "type": "text",
+        "id": "alp_ship_line",
+        "label": "Shipping line on the product page",
+        "default": "SHIPPING IN MARCH",
+        "info": "Above the buttons on coming-soon and pre-order products. Leave empty to hide it."
+      },
+      {
         "type": "header",
         "content": "Pre-order sale (selling before stock arrives)"
       },
       {
         "type": "paragraph",
-        "content": "For a size on sale with nothing in stock (inventory tracked, Continue selling when out of stock on). Its buttons read Pre-order, the product page says when it ships and that payment is taken at checkout, and the cart line, checkout, order confirmation and the order in admin all carry the ship window. Shop cards, the home feature and the hero say Pre-order. All of it stops by itself once there's stock."
+        "content": "For a size on sale with nothing in stock (inventory tracked, Continue selling when out of stock on). Its buttons read Pre-order, the product page shows the shipping line above, and the cart line, checkout, order confirmation and the order in admin all carry the ship window. Shop cards, the home feature and the hero say Pre-order. All of it stops by itself once there's stock."
       },
       {
         "type": "checkbox",
@@ -282,13 +289,7 @@
         "id": "alp_presale_ship",
         "label": "When it ships",
         "default": "Estimated to ship March 2027",
-        "info": "On the product page, the hero and the home feature, and on every pre-order's cart line, checkout, confirmation email and order."
-      },
-      {
-        "type": "text",
-        "id": "alp_presale_notice",
-        "label": "Line on the product page",
-        "default": "These are being made now. You pay at checkout, and we'll email you when your order is on its way."
+        "info": "On the hero and the home feature, and on every pre-order's cart line, checkout, confirmation email and order."
       }
     ]
   },

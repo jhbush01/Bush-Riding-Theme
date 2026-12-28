@@ -264,17 +264,21 @@
           <p class="alp-buy__need" data-alp-need hidden role="status">Choose a size first.</p>
         {%- endunless -%}
 
-        {%- if settings.alp_presale and product.available -%}
+        {%- comment -%}
+          When it ships (Theme settings → Pre-order: Shipping line), above the
+          buttons: on a coming-soon product taking sign-ups, and on a pre-order
+          sale, where alpine.js shows it only for a pre-order size.
+        {%- endcomment -%}
+        {%- if pre_on and product.tags contains 'coming-soon' and settings.alp_ship_line != blank -%}
+          <p class="alp-buy__ship">{{ settings.alp_ship_line | escape }}</p>
+        {%- elsif settings.alp_presale and product.available -%}
+          {%- if settings.alp_ship_line != blank -%}
+            <p class="alp-buy__ship" data-alp-presale{% unless cur_pre == '1' %} hidden{% endunless %}>{{ settings.alp_ship_line | escape }}</p>
+          {%- endif -%}
           {%- comment -%}
-            Pre-order sale: said plainly above the buttons, and sent with the
-            item as a line property, so the cart, checkout, the confirmation
-            email and the order in admin all carry the ship window. alpine.js
-            shows / enables both only for a pre-order size.
+            Sent with the item as a line property, so the cart, checkout, the
+            confirmation email and the order in admin all carry the ship window.
           {%- endcomment -%}
-          <div class="alp-buy__presale" data-alp-presale{% unless cur_pre == '1' %} hidden{% endunless %}>
-            <p class="alp-buy__presale-head"><b>{{ settings.alp_presale_label | default: 'Pre-order' | escape }}</b>{% if settings.alp_presale_ship != blank %} · {{ settings.alp_presale_ship | escape }}{% endif %}</p>
-            {%- if settings.alp_presale_notice != blank -%}<p>{{ settings.alp_presale_notice | escape }}</p>{%- endif -%}
-          </div>
           <input type="hidden" name="properties[{{ settings.alp_presale_label | default: 'Pre-order' | escape }}]" value="{{ settings.alp_presale_ship | default: 'Pre-order' | escape }}" data-alp-presale-prop{% unless cur_pre == '1' %} disabled{% endunless %}>
         {%- endif -%}
         <div class="alp-buy__actions">
