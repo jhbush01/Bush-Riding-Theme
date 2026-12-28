@@ -1,16 +1,17 @@
 {%- comment -%}
-  Contact — Nov 2026, full colour (olive, bone, mist). Phones and desktop.
+  Contact — Dec 2026: white ground, olive text, one column.
 
-    1. Split: olive panel (title, a few lines, email / Instagram / Strava)
-       beside the form on bone (name, email, what it's about, message).
-       Phones: the panel, then the form.
-    2. Mist band: "Before you write", three answers people often need
-       first: sizing, shipping & returns, rides & routes.
-    3. Optional photo, edge to edge, with a closing line.
+    1. Title, then email / Instagram / Strava as underlined text links.
+    2. The form, written as a sentence. The blanks are flare yellow:
+       name, email, message.
+    3. Three answers people often need: sizing, shipping & returns,
+       rides & routes.
 
   The form is Shopify's contact form: messages land in the store's
-  notification email (Settings → Notifications), the topic included. The
-  page's own content in Online Store → Pages isn't shown.
+  notification email (Settings → Notifications). The message is a plain
+  textarea; the script below swaps it for text that wraps along with the
+  sentence and copies it back into the textarea. Without the script the
+  textarea is used as it is.
 {%- endcomment -%}
 {%- liquid
   assign show = true
@@ -29,100 +30,136 @@
   endif
   assign ship_url = shop.shipping_policy.url | default: shop.refund_policy.url
   assign s = section.settings
-  assign topics = s.topics | newline_to_br | split: '<br />'
+  assign contact_email = settings.alp_contact_email | default: shop.email | strip
 -%}
 {%- if show -%}
 <div class="alp alp-contact">
-  <div class="alp-contact__split">
-    <div class="alp-contact__panel">
-      {%- if s.eyebrow != blank -%}<p class="alp-contact__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+  <div class="alp-contact__col">
+    <div class="alp-contact__head">
       <h1 class="alp-contact__title">{{ s.heading | default: page.title | escape }}</h1>
-      <div class="alp-contact__intro">{{ s.intro }}</div>
-      <ul class="alp-contact__ways" role="list">
-        {%- assign contact_email = settings.alp_contact_email | default: shop.email | strip -%}
+      <ul class="alp-contact__links" role="list">
         {%- if contact_email != blank -%}
-          <li><span>Email</span><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
+          <li><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
         {%- endif -%}
         {%- if settings.alp_instagram_url != blank -%}
-          {%- assign ig_parts = settings.alp_instagram_url | split: '?' | first | split: '/' -%}
-          {%- assign ig_name = '' -%}
-          {%- for part in ig_parts -%}{%- if part != blank -%}{%- assign ig_name = part -%}{%- endif -%}{%- endfor -%}
-          <li><span>Instagram</span><a href="{{ settings.alp_instagram_url }}" target="_blank" rel="noopener">@{{ ig_name | escape }}</a></li>
+          <li><a href="{{ settings.alp_instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>
         {%- endif -%}
         {%- if settings.alp_strava_url != blank -%}
-          <li><span>Ride with us</span><a href="{{ settings.alp_strava_url }}" target="_blank" rel="noopener">Strava club</a></li>
+          <li><a href="{{ settings.alp_strava_url }}" target="_blank" rel="noopener">Strava</a></li>
         {%- endif -%}
       </ul>
     </div>
 
-    <div class="alp-contact__formwrap">
-      {%- form 'contact', id: 'AlpContactForm', class: 'alp-contact__form' -%}
-        {%- if form.posted_successfully? -%}
-          <div class="alp-contact__ok" role="status" tabindex="-1" autofocus>
-            <p class="alp-contact__oktitle">{{ s.thanks_title | escape }}</p>
-            <p>{{ s.thanks_line | escape }}</p>
-          </div>
-        {%- else -%}
-          <h2 class="alp-contact__formtitle">{{ s.form_title | escape }}</h2>
-          {%- if form.errors -%}
-            <div class="alp-contact__err" role="alert">
-              <p>That didn't send. Check the fields marked below and try again.</p>
-              {{ form.errors | default_errors }}
-            </div>
-          {%- endif -%}
-          <div class="alp-contact__row">
-            <label class="alp-field">
-              <span>Name</span>
-              <input type="text" name="contact[name]" autocomplete="name" value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}">
-            </label>
-            <label class="alp-field">
-              <span>Email <em aria-hidden="true">*</em></span>
-              <input type="email" name="contact[email]" autocomplete="email" required spellcheck="false" autocapitalize="off" value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"{% if form.errors contains 'email' %} aria-invalid="true"{% endif %}>
-            </label>
-          </div>
-          {%- if topics.size > 0 -%}
-            <label class="alp-field">
-              <span>What's it about?</span>
-              <select name="contact[Topic]">
-                {%- for t in topics -%}
-                  {%- assign tt = t | strip -%}
-                  {%- if tt != blank -%}<option value="{{ tt | escape }}">{{ tt | escape }}</option>{%- endif -%}
-                {%- endfor -%}
-              </select>
-            </label>
-          {%- endif -%}
-          <label class="alp-field">
-            <span>Message <em aria-hidden="true">*</em></span>
-            <textarea name="contact[body]" rows="6" required placeholder="{{ s.placeholder | escape }}">{{ form.body }}</textarea>
-          </label>
-          <button class="alp-btn alp-contact__send" type="submit">{{ s.send_label | escape }}</button>
-        {%- endif -%}
-      {%- endform -%}
-    </div>
+    {%- form 'contact', id: 'AlpContactForm', class: 'alp-contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <div class="alp-contact__ok" role="status" tabindex="-1" autofocus>
+          <p class="alp-contact__oktitle">{{ s.thanks_title | escape }}</p>
+          <p>{{ s.thanks_line | escape }}</p>
+        </div>
+      {%- else -%}
+        {%- liquid
+          assign v_name = form.name
+          assign v_email = form.email
+          if customer
+            assign v_name = v_name | default: customer.name
+            assign v_email = v_email | default: customer.email
+          endif
+        -%}
+        <div class="alp-contact__sentence">
+          {{ s.say_name | escape }}
+          <span class="alp-contact__end"><span class="alp-contact__blank" data-size="{{ v_name | default: s.blank_name | escape }}"><input type="text" name="contact[name]" size="1" autocomplete="name" required aria-label="Your name" aria-describedby="AlpContactErr" placeholder="{{ s.blank_name | escape }}" value="{{ v_name | escape }}"></span>.</span>
+          {{ s.say_email | escape }}
+          <span class="alp-contact__end"><span class="alp-contact__blank" data-size="{{ v_email | default: s.blank_email | escape }}"><input type="email" name="contact[email]" size="1" autocomplete="email" required spellcheck="false" autocapitalize="off" aria-label="Your email address" aria-describedby="AlpContactErr" placeholder="{{ s.blank_email | escape }}" value="{{ v_email | escape }}"{% if form.errors contains 'email' %} aria-invalid="true"{% endif %}></span>.</span>
+          {{ s.say_message | escape }}
+          <span class="alp-contact__end"><textarea class="alp-contact__plain" name="contact[body]" rows="3" required aria-label="Your message" aria-describedby="AlpContactErr" placeholder="{{ s.blank_message | escape }}">{{ form.body | escape }}</textarea><span class="alp-contact__msg" hidden></span><span class="alp-contact__dot">.</span></span>
+        </div>
+        <p class="alp-contact__err" id="AlpContactErr" role="alert">
+          {%- if form.errors -%}That didn't send. Check your email address and message, then try again.{%- endif -%}
+        </p>
+        <button class="alp-btn alp-contact__send" type="submit">{{ s.send_label | escape }}</button>
+      {%- endif -%}
+    {%- endform -%}
+
+    <ul class="alp-contact__answers" role="list">
+      {%- if size_url != blank -%}
+        <li><a href="{{ size_url }}"><b>Sizing</b><span>{{ s.ans_size | escape }}</span><i aria-hidden="true">→</i></a></li>
+      {%- endif -%}
+      {%- if ship_url != blank -%}
+        <li><a href="{{ ship_url }}"><b>Shipping &amp; returns</b><span>{{ s.ans_ship | escape }}</span><i aria-hidden="true">→</i></a></li>
+      {%- endif -%}
+      <li><a href="{{ rides_url | strip }}"><b>Rides &amp; routes</b><span>{{ s.ans_rides | escape }}</span><i aria-hidden="true">→</i></a></li>
+    </ul>
   </div>
-
-  <section class="alp-contact__band alp-contact__first">
-    <div class="alp-contact__inner">
-      <h2 class="alp-contact__firsttitle">{{ s.first_title | escape }}</h2>
-      <ul class="alp-contact__answers" role="list">
-        {%- if size_url != blank -%}
-          <li><a href="{{ size_url }}"><b>Sizing</b><span>{{ s.ans_size | escape }}</span><i aria-hidden="true">→</i></a></li>
-        {%- endif -%}
-        {%- if ship_url != blank -%}
-          <li><a href="{{ ship_url }}"><b>Shipping &amp; returns</b><span>{{ s.ans_ship | escape }}</span><i aria-hidden="true">→</i></a></li>
-        {%- endif -%}
-        <li><a href="{{ rides_url | strip }}"><b>Rides &amp; routes</b><span>{{ s.ans_rides | escape }}</span><i aria-hidden="true">→</i></a></li>
-      </ul>
-    </div>
-  </section>
-
-  {%- if s.image != blank -%}
-    <div class="alp-contact__photo">
-      {{ s.image | image_url: width: 2400 | image_tag: class: 'alp-fill', loading: 'lazy', widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', alt: '' }}
-      {%- if s.photo_line != blank -%}<p class="alp-contact__photoline">{{ s.photo_line | escape }}</p>{%- endif -%}
-    </div>
-  {%- endif -%}
 </div>
+<script>
+  (function () {
+    var form = document.getElementById('AlpContactForm');
+    var area = form && form.querySelector('.alp-contact__plain');
+    if (!area) return;
+    var err = document.getElementById('AlpContactErr');
+    var msg = form.querySelector('.alp-contact__msg');
+    var name = form.querySelector('[name="contact[name]"]');
+    var email = form.querySelector('[name="contact[email]"]');
+
+    // Name and email: the yellow box grows with what's typed.
+    [name, email].forEach(function (input) {
+      var fit = function () { input.parentNode.dataset.size = input.value || input.placeholder; };
+      input.addEventListener('input', function () { fit(); clear(input); });
+      input.addEventListener('change', fit);
+      window.addEventListener('pageshow', fit);
+      fit();
+    });
+
+    // Message: text that wraps with the sentence, copied into the textarea.
+    msg.setAttribute('role', 'textbox');
+    msg.setAttribute('aria-multiline', 'true');
+    msg.setAttribute('aria-required', 'true');
+    msg.setAttribute('aria-label', area.getAttribute('aria-label'));
+    msg.setAttribute('aria-describedby', 'AlpContactErr');
+    msg.setAttribute('data-placeholder', area.placeholder);
+    msg.setAttribute('contenteditable', 'true');
+    try { msg.contentEditable = 'plaintext-only'; } catch (e) {}
+    msg.textContent = area.value;
+    msg.hidden = false;
+    area.hidden = true;
+    area.required = false;
+    form.noValidate = true;
+    var sync = function () {
+      var text = msg.innerText.replace(/\u00a0/g, ' ');
+      if (!text.trim() && msg.childNodes.length && !/ /.test(text)) msg.textContent = '';
+      area.value = text.trim();
+    };
+    msg.addEventListener('input', function () { sync(); clear(msg); });
+    msg.addEventListener('blur', function () { sync(); if (!area.value) msg.textContent = ''; });
+    msg.addEventListener('paste', function (e) {
+      if (msg.contentEditable === 'plaintext-only' || !e.clipboardData) return;
+      e.preventDefault();
+      document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    });
+
+    function clear(field) {
+      if (!field.hasAttribute('aria-invalid')) return;
+      field.removeAttribute('aria-invalid');
+      err.textContent = '';
+    }
+
+    form.addEventListener('submit', function (e) {
+      sync();
+      var bad = null, text = '';
+      [name, email, msg].forEach(function (f) { f.removeAttribute('aria-invalid'); });
+      if (!name.value.trim()) { bad = name; text = 'Add your name.'; }
+      else if (!email.value.trim()) { bad = email; text = 'Add your email address so we can reply.'; }
+      else if (!email.validity.valid) { bad = email; text = 'That email address doesn\u2019t look right.'; }
+      else if (!area.value) { bad = msg; text = 'Add your message.'; }
+      err.textContent = text;
+      if (!bad) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      bad.setAttribute('aria-invalid', 'true');
+      bad.focus();
+    }, true);
+  })();
+</script>
 {%- endif -%}
 
 {% schema %}
@@ -131,23 +168,21 @@
   "tag": "div",
   "settings": [
     { "type": "text", "id": "only_handle", "label": "Only on the page with handle", "info": "Used on the default page template. Leave empty to always show." },
-    { "type": "text", "id": "eyebrow", "label": "Small line", "default": "Contact" },
-    { "type": "text", "id": "heading", "label": "Title", "default": "Say g'day." },
-    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>A sizing question, an order taking the long way round, a route we should ride, or a ride you'd like us at. Send it through.</p><p>A real person reads every message, usually within a couple of days.</p>" },
-    { "type": "text", "id": "form_title", "label": "Form heading", "default": "Send us a message" },
-    { "type": "textarea", "id": "topics", "label": "Topics", "default": "An order\nSizing and fit\nRides and routes\nCollabs and wholesale\nSomething else", "info": "One per line. Leave empty to hide the topic list." },
-    { "type": "text", "id": "placeholder", "label": "Message placeholder", "default": "Where you're riding, what you're after…" },
-    { "type": "text", "id": "send_label", "label": "Send button", "default": "Send it" },
+    { "type": "text", "id": "heading", "label": "Title", "default": "Contact" },
+    { "type": "header", "content": "Fill in the blanks form" },
+    { "type": "text", "id": "say_name", "label": "Before the name", "default": "My name is" },
+    { "type": "text", "id": "blank_name", "label": "Name blank", "default": "your name" },
+    { "type": "text", "id": "say_email", "label": "Before the email", "default": "Reach me at" },
+    { "type": "text", "id": "blank_email", "label": "Email blank", "default": "email address" },
+    { "type": "text", "id": "say_message", "label": "Before the message", "default": "I’d like to talk about" },
+    { "type": "text", "id": "blank_message", "label": "Message blank", "default": "your message" },
+    { "type": "text", "id": "send_label", "label": "Send button", "default": "Send" },
     { "type": "text", "id": "thanks_title", "label": "After sending: title", "default": "Got it. Thanks for writing." },
     { "type": "text", "id": "thanks_line", "label": "After sending: line", "default": "We'll reply to the email you gave us, usually within a couple of days." },
-    { "type": "header", "content": "Before you write (mist)" },
-    { "type": "text", "id": "first_title", "label": "Heading", "default": "Before you write" },
+    { "type": "header", "content": "Answers under the form" },
     { "type": "text", "id": "ans_size", "label": "Sizing", "default": "Find your fit before you order." },
     { "type": "text", "id": "ans_ship", "label": "Shipping & returns", "default": "Where your order's at, and how to send it back." },
-    { "type": "text", "id": "ans_rides", "label": "Rides & routes", "default": "Upcoming group rides, and where we're headed next." },
-    { "type": "header", "content": "Closing photo" },
-    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Optional. Edge to edge under the answers." },
-    { "type": "text", "id": "photo_line", "label": "Line on the photo", "default": "See you out there." }
+    { "type": "text", "id": "ans_rides", "label": "Rides & routes", "default": "Upcoming group rides, and where we're headed next." }
   ],
   "presets": [{ "name": "Contact" }]
 }
