@@ -57,6 +57,11 @@
 {%- capture sg_probe -%}{%- render 'alp-size-guide', product: product -%}{%- endcapture -%}
 {%- if sg_probe != blank -%}{%- assign size_url = product.url | append: '#size-guide' -%}{%- endif -%}
 <div class="alp-pre{% if tone == 'hero' %} alp-pre--hero{% endif %}" id="{{ panel_id }}">
+  {%- comment -%} Shown only as the phone sheet (CSS): a handle to drag it down and a close button (alpine.js). {%- endcomment -%}
+  <div class="alp-pre__bar" data-alp-pre-grab>
+    <span class="alp-pre__grab" aria-hidden="true"></span>
+    <button class="alp-x alp-pre__x" type="button" data-alp-pre-close aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
     <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
     {%- if form.posted_successfully? -%}
@@ -87,6 +92,8 @@
         <button class="alp-signup__btn alp-pre__go" type="submit">{{ pre_submit | escape }}</button>
       </div>
       <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That didn't go through. Mind checking your email and trying again?</p>
+      {%- comment -%} Shopify's spam-protection line: with it in the form, the floating hCaptcha logo (bottom right, over our buttons) isn't shown. {%- endcomment -%}
+      <p class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>
     {%- endif -%}
   {%- endform -%}
 </div>
