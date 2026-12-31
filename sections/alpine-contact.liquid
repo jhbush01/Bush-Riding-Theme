@@ -77,7 +77,8 @@
           {%- if form.errors -%}That didn't send. Check your email address and message, then try again.{%- endif -%}
         </p>
         <button class="alp-btn alp-contact__send" type="submit">{{ s.send_label | escape }}</button>
-        <div class="alp-captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
+        {%- comment -%} Shopify's spam-protection notice, hidden: with it in the form Shopify doesn't pin its hCaptcha logo over the page. The visible line is at the foot of the footer. {%- endcomment -%}
+        <div class="alp-vh" aria-hidden="true">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
       {%- endif -%}
     {%- endform -%}
 

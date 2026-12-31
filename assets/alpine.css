@@ -1399,14 +1399,6 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-pre__row .alp-signup__input { width: 100%; }
 .alp-pre__go { width: 100%; }
 .alp-pre__ok { margin: 0; font: 600 16px/1.4 var(--alp-font-display); }
-/* Shopify's spam-protection line, in place of its floating hCaptcha logo:
-   as small as stays readable. Shopify's text comes in its own <p>, so this
-   is a div and the size is set on everything inside it. */
-.alp-captcha { flex-basis: 100%; margin: 2px 0 0; }
-.alp-captcha, .alp-captcha * { font-size: 10px !important; line-height: 1.35 !important; color: var(--alp-muted); }
-.alp-captcha p { margin: 0 !important; }
-.alp-captcha a { color: inherit; text-decoration: underline; }
-.alp-pre--hero .alp-captcha, .alp-signup--hero .alp-captcha { color: color-mix(in srgb, var(--alp-bg) 80%, transparent); }
 /* Signed up: only the thank-you line stays. */
 .alp-pre__form:has(> [data-alp-ok]:not([hidden])) > :not([data-alp-ok]) { display: none; }
 .alp-pcard__pre, .alp-card__pre { text-decoration: underline; text-underline-offset: 3px; }
@@ -1875,9 +1867,14 @@ a.alp-hit:has(.alp-hit__thumb) { padding: 8px 0; }
 .alp-ft__mark { padding: 0 64px 24px; }
 .alp-ft__mark img { width: 100%; height: auto; }
 .alp-ft__base {
-  display: flex; justify-content: space-between; gap: 16px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
   padding: 20px 64px; border-top: 1px solid var(--alp-line); font-size: 14px;
 }
+/* The hCaptcha notice: last thing on the page, tiny. Shopify's text comes
+   in its own <p>, so the size is set on everything inside. */
+.alp-ft__fine { flex-basis: 100%; margin-top: -6px; }
+.alp-ft__fine, .alp-ft__fine * { margin: 0 !important; font-size: 9px !important; line-height: 1.4 !important; color: var(--alp-muted); }
+.alp-ft__fine a { color: inherit; text-decoration: underline; }
 @media (max-width: 749px) {
   .alp-ft__top { display: block; padding: 26px 18px; }
   .alp-ft__head { font-size: 17px; }
