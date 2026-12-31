@@ -1362,13 +1362,30 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-hero:has(.alp-pre--hero.is-open) .alp-hero__feat { position: relative; left: auto; top: auto !important; transform: none; margin: 0 auto; }
 /* Phones: pressed in the docked buy bar, the product page's signup opens as
    a sheet just above the bar instead of somewhere up the page. */
+/* Phones: pressed in the docked buy bar, the product page's signup rises as
+   a sheet from the bottom, over the bar. A handle and an × close it, and so
+   do dragging it down and tapping the page above it (alpine.js). The menu
+   button hides while it's up, so nothing sits on the Pre-order button. */
+.alp-pre__bar { display: none; }
 @media (max-width: 749px) {
   .alp-buy.is-docked ~ .alp-pre.is-open {
-    position: fixed; left: 0; right: 0; bottom: calc(var(--alp-bar, 0px) - 16px); z-index: 29;
-    margin: 0; padding: 18px 18px 20px; max-height: 72svh; overflow-y: auto;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
+    margin: 0; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); max-height: 84svh; overflow-y: auto; overscroll-behavior: contain;
     background: var(--alp-bg); border-top: 1px solid var(--alp-ink);
-    box-shadow: 0 -10px 24px rgba(47, 47, 38, 0.18);
+    box-shadow: 0 0 0 100vmax rgba(47, 47, 38, 0.32);
+    animation: alp-dock 0.25s ease-out;
   }
+  .alp-buy.is-docked ~ .alp-pre.is-open .alp-pre__bar {
+    position: sticky; top: 0; z-index: 1;
+    display: flex; justify-content: center; align-items: center;
+    height: 44px; margin: 0 -18px 4px; background: var(--alp-bg);
+    touch-action: none; cursor: grab;
+  }
+  .alp-pre__grab { width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--alp-ink) 35%, transparent); }
+  .alp-pre__x { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); margin: 0; color: var(--alp-ink); }
+  .alp-pre.is-dragging { transition: none; }
+  .alp-pre.is-settling { transition: transform 0.2s ease-out; }
+  html:has(.alp-buy.is-docked ~ .alp-pre.is-open) .alp-fab { opacity: 0; pointer-events: none; }
 }
 .alp-pre.is-open, .alp-pre:has(:target) { display: block; }
 /* Desktop: open, the signup can make the sticky buy column taller than the
@@ -1850,9 +1867,14 @@ a.alp-hit:has(.alp-hit__thumb) { padding: 8px 0; }
 .alp-ft__mark { padding: 0 64px 24px; }
 .alp-ft__mark img { width: 100%; height: auto; }
 .alp-ft__base {
-  display: flex; justify-content: space-between; gap: 16px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
   padding: 20px 64px; border-top: 1px solid var(--alp-line); font-size: 14px;
 }
+/* The hCaptcha notice: last thing on the page, tiny. Shopify's text comes
+   in its own <p>, so the size is set on everything inside. */
+.alp-ft__fine { flex-basis: 100%; margin-top: -6px; }
+.alp-ft__fine, .alp-ft__fine * { margin: 0 !important; font-size: 9px !important; line-height: 1.4 !important; color: var(--alp-muted); }
+.alp-ft__fine a { color: inherit; text-decoration: underline; }
 @media (max-width: 749px) {
   .alp-ft__top { display: block; padding: 26px 18px; }
   .alp-ft__head { font-size: 17px; }

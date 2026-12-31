@@ -940,6 +940,56 @@
     var box = document.getElementById(a.getAttribute('aria-controls') || '');
     if (box && preOpen(box, true, false)) e.preventDefault();
   });
+  /* The phone sheet (the docked bar's signup, fixed by CSS): the × and a tap
+     on the dimmed page above close it; so does dragging its handle down
+     past 80px (less springs back). Focus goes back to the bar's button. */
+  function preSheet() {
+    var box = $('.alp-buy.is-docked ~ .alp-pre.is-open');
+    return box && getComputedStyle(box).position === 'fixed' ? box : null;
+  }
+  function preShut(box) {
+    if (!box || !box.classList.contains('is-open')) return;
+    preOpen(box, false, false);
+    var t = $('.alp-buy.is-docked [data-alp-pre-toggle][aria-controls="' + box.id + '"]');
+    if (t) t.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('[data-alp-pre-close]');
+    if (x) { preShut(x.closest('.alp-pre')); return; }
+    var box = preSheet();
+    if (box && !box.contains(e.target) && !(e.target.closest && e.target.closest('[data-alp-pre-toggle]'))) {
+      e.preventDefault();
+      preShut(box);
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') preShut(preSheet());
+  });
+  document.addEventListener('pointerdown', function (e) {
+    var grab = e.target.closest && e.target.closest('[data-alp-pre-grab]');
+    if (!grab || (e.target.closest && e.target.closest('[data-alp-pre-close]'))) return;
+    var box = preSheet();
+    if (!box || !box.contains(grab)) return;
+    var y0 = e.clientY, dy = 0;
+    box.classList.add('is-dragging');
+    function move(ev) {
+      dy = Math.max(0, ev.clientY - y0);
+      box.style.transform = 'translateY(' + dy + 'px)';
+    }
+    function up() {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      box.classList.remove('is-dragging');
+      if (dy > 80) { box.style.transform = ''; preShut(box); return; }
+      box.classList.add('is-settling');
+      box.style.transform = '';
+      setTimeout(function () { box.classList.remove('is-settling'); }, 220);
+    }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
   if (location.hash === '#preorder') {
     var preArrive = function () { preOpen(document.getElementById('preorder-panel'), false, true); };
     if (window.requestAnimationFrame) requestAnimationFrame(preArrive); else preArrive();

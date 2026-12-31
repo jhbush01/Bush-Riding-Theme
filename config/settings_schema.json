@@ -260,7 +260,7 @@
         "type": "text",
         "id": "alp_ship_line",
         "label": "Shipping line on the product page",
-        "default": "SHIPPING IN MARCH",
+        "default": "2027 PRE-ORDER",
         "info": "Above the buttons on coming-soon and pre-order products. Leave empty to hide it."
       },
       {
@@ -288,7 +288,7 @@
         "type": "text",
         "id": "alp_presale_ship",
         "label": "When it ships",
-        "default": "Estimated to ship March 2027",
+        "default": "2027",
         "info": "On the hero and the home feature, and on every pre-order's cart line, checkout, confirmation email and order."
       }
     ]

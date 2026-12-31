@@ -81,6 +81,8 @@
   <div class="alp-ft__base">
     <span>© Bush Riding™ {{ 'now' | date: '%Y' }}<span class="alp-d"> · {{ section.settings.signoff | escape }}</span></span>
     <span class="alp-m">{%- render 'alp-currency', id: 'FooterCurrencyPhone' -%}</span>
+    {%- comment -%} The site's one visible hCaptcha notice; each signup form carries a hidden copy so Shopify doesn't show its floating logo. {%- endcomment -%}
+    <div class="alp-ft__fine">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
   </div>
 </footer>
 
