@@ -103,7 +103,7 @@ most of the work — text and icon as support. Show, don't tell.
   appear where a page mixes two or more Types. A coming-soon category
   is an EMPTY collection (Shopify has no Type without a product): it shows
   as "soon" in the menu and its page is a Notify me signup, tagged
-  next-drop + the collection handle. Never show placeholders beside real
+  waitlist. Never show placeholders beside real
   products. There is no shop landing
   page — the header's Shop dropdown is it.
   Pages need no template choice: the default `page.json` carries the About,

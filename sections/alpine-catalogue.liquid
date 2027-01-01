@@ -293,10 +293,9 @@
   {%- if coming_soon -%}
     {%- comment -%}
       An empty collection is a category that hasn't landed: its page is the
-      Notify me. Signups are tagged next-drop plus the collection's handle,
-      so Admin → Customers can find everyone waiting for it.
+      Notify me. Signups are tagged waitlist, like every other "tell me
+      when" on the site.
     {%- endcomment -%}
-    {%- assign soon_tags = 'next-drop, ' | append: collection.handle -%}
     {%- assign soon_img = collection.featured_image | default: section.settings.lifestyle -%}
     <div class="alp-soon">
       <div class="alp-soon__text">
@@ -305,7 +304,7 @@
         <div class="alp-soon__body">
           {%- if collection.description != blank -%}{{ collection.description }}{%- else -%}<p>{{ section.settings.soon_line | escape }}</p>{%- endif -%}
         </div>
-        {%- render 'alp-signup', id: 'ComingSoon', tags: soon_tags, label: 'Notify me', thanks: "Noted. You'll hear when they land." -%}
+        {%- render 'alp-signup', id: 'ComingSoon', tags: 'waitlist', label: 'Notify me', thanks: "Noted. You'll hear when they land." -%}
         <a class="alp-soon__back" href="{{ routes.all_products_collection_url }}">Shop what's here now</a>
       </div>
       <div class="alp-soon__photo">

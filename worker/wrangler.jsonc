@@ -27,7 +27,12 @@
     // alone, so there is no private key here and none is needed. LIST_ID is the
     // "Bush Riding Map" list every GPX download subscribes to.
     "KLAVIYO_COMPANY_ID": "W9QAij",
-    "KLAVIYO_LIST_ID": "R3335d"
+    "KLAVIYO_LIST_ID": "R3335d",
+    // The store's Klaviyo account and its Email List, "the club": where every
+    // pre-order goes (see preorderToKlaviyo). Not the same account as the map's
+    // old GPX gate above. Also a public id; no private key is needed.
+    "KLAVIYO_CLUB_COMPANY_ID": "QVTG8t",
+    "KLAVIYO_CLUB_LIST_ID": "UB9ttn"
   },
 
   "d1_databases": [

@@ -190,7 +190,7 @@
       },
       {
         "type": "paragraph",
-        "content": "When every size of a product is sold out, its page shows Pre-order beside Sold out: pick a size, leave an email, no payment. Signups go to Admin → Customers with the tags below plus pre-order-<product>-<size>. Shop cards and the home feature link to it."
+        "content": "When every size of a product is sold out, its page shows Pre-order beside Sold out: pick a size, leave an email, no payment. Everyone who signs up joins the club in Klaviyo, with the product and size they picked. New customers also show in Admin → Customers with the tag below. Shop cards and the home feature link to it."
       },
       {
         "type": "checkbox",

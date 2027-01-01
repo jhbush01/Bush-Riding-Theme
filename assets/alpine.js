@@ -1079,8 +1079,9 @@
      by its aria-controls); pressed again, it folds away. On a phone's docked
      buy bar the product page's signup opens as a sheet above the bar (CSS).
      Arriving with #preorder (a shop card's link) opens the product page's.
-     The size picked goes into the Shopify signup's tags; every submit is
-     also recorded by our Worker (…/preorder), whose yes shows the thanks. */
+     Shopify's signup only says they pre-ordered (one tag). The size goes to
+     our Worker (…/preorder), which keeps it, tells Klaviyo, and whose yes
+     shows the thanks. */
   function preOpen(box, focus, arriving) {
     if (!box) return false;
     var open = arriving || !box.classList.contains('is-open');
@@ -1177,17 +1178,6 @@
     });
     return picked;
   }
-  document.addEventListener('change', function (e) {
-    var form = e.target.closest && e.target.closest('[data-alp-pre]');
-    if (!form) return;
-    var pk = prePicked(form);
-    var picked = Object.keys(pk).map(function (k) { return pk[k]; });
-    var fixed = (form.getAttribute('data-alp-pre-fixed') || '').split('|').filter(Boolean);
-    var key = [form.getAttribute('data-alp-pre-key')].concat(picked, fixed).join('-')
-      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    var tags = $('input[name="contact[tags]"]', form);
-    if (tags) tags.value = form.getAttribute('data-alp-pre-base') + (picked.length ? ', pre-order-' + key : '');
-  });
   /* Capture phase, beside the signup's own handler: the Shopify signup still
      goes ahead (into the hidden frame); this records it with us as well. */
   document.addEventListener('submit', function (e) {
