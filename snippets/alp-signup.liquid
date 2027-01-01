@@ -1,8 +1,9 @@
 {%- comment -%}
   Email signup — the newsletter and every "Notify me". All of them are
   Shopify customer forms; the tags are what tell them apart in Admin →
-  Customers (newsletter vs next-drop, t-shirts…), so no app is needed to
-  segment who asked for what.
+  Customers. There are three, and only three: newsletter, waitlist and
+  pre-order (snippets/alp-preorder). They say how someone joined; what they
+  pre-ordered is kept by the Worker and Klaviyo, not in tags.
 
   id       – unique form id (required)
   tags     – customer tags

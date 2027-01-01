@@ -8,11 +8,13 @@
   A submit is recorded twice (alpine.js):
   - by our Worker (map-api …/preorder): email, product and size, every time,
     for new and existing customers alike; the thanks shows once it has it.
-    Listed at map-api …/admin/preorders, with a CSV.
-  - as a Shopify customer signup like the waitlist, tagged pre-order,
-    pre-order-<product> and pre-order-<product>-<size>-<colour>. Shopify
-    only creates customers from this form, so an email that's already a
-    customer gets no new tags this way; the Worker's list has everyone.
+    Listed at map-api …/admin/preorders, with a CSV. The Worker also adds
+    them to the club in Klaviyo and records what they picked there, which is
+    what the launch email reads.
+  - as a Shopify customer signup like the waitlist, tagged pre-order and
+    nothing more: a tag says how someone joined, never a size. Shopify only
+    creates customers from this form, so an email that's already a customer
+    gets no tag this way; the Worker's list has everyone.
 
   Accepts:
   - product: {Object} the sold-out product
@@ -35,7 +37,6 @@
     assign form_id = 'PreOrderForm'
   endif
   assign pre_tags = settings.alp_preorder_tags | default: 'pre-order'
-  assign pre_base = pre_tags | append: ', pre-order-' | append: product.handle
   assign pre_fixed = ''
   for option in product.options_with_values
     if option.values.size == 1
@@ -65,8 +66,8 @@
     <span class="alp-pre__grab" aria-hidden="true"></span>
     <button class="alp-x alp-pre__x" type="button" data-alp-pre-close aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
-    <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
+  {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
+    <input type="hidden" name="contact[tags]" value="{{ pre_tags | escape }}">
     {%- if form.posted_successfully? -%}
       <p class="alp-pre__ok" role="status" data-alp-ok><b>{{ pre_ok_head | escape }}{% if pre_ok_rest != blank %}.{% endif %}</b>{% if pre_ok_rest != blank %}<span>{{ pre_ok_rest | escape }}</span>{% endif %}</p>
     {%- else -%}

@@ -17,7 +17,7 @@
 
 {%- liquid
   assign tone = section.settings.wordmark_tone | default: 'bone'
-  assign tags = section.settings.signup_tags | default: 'waitlist, bush-riding-shorts'
+  assign tags = section.settings.signup_tags | default: 'waitlist'
 -%}
 
 <section class="wl">
@@ -207,7 +207,7 @@
       "type": "paragraph",
       "content": "Signups go to Admin → Customers. The tags below segment this list out of the general newsletter."
     },
-    { "type": "text", "id": "signup_tags", "label": "Customer tags", "default": "waitlist, bush-riding-shorts" },
+    { "type": "text", "id": "signup_tags", "label": "Customer tags", "default": "waitlist" },
     { "type": "text", "id": "signup_note", "label": "Customer note", "default": "Shorts waitlist — pre-launch" },
     { "type": "text", "id": "signoff", "label": "Sign-off", "default": "Bush Riding. Designed in Australia, made for the detour." },
     { "type": "header", "content": "Social" },

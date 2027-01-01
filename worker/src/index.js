@@ -66,7 +66,7 @@ export default {
       }
       // Not behind originAllowed either, for the same reason; it writes, so the
       // input is validated and stored at most once per email, product and size.
-      if (url.pathname === "/preorder" && request.method === "POST") return preorderEndpoint(request, env, cors);
+      if (url.pathname === "/preorder" && request.method === "POST") return preorderEndpoint(request, env, ctx, cors);
       if (url.pathname === "/admin/preorders" && request.method === "GET") return preordersPage(request, env);
       if (url.pathname === "/admin/preorders.csv" && request.method === "GET") return preordersCsv(request, env);
       if (url.pathname === "/email-check" && request.method === "GET") return emailCheck(url, cors);
@@ -167,7 +167,7 @@ const KLAVIYO_REVISION = "2025-07-15";
 /* ── Pre-orders (Dec 2026) ───────────────────────────────────────────────
    The store's sold-out products take a pre-order: a size and an email, no
    payment (theme: snippets/alp-preorder). The theme also signs the email up
-   as a Shopify customer tagged with the size, but Shopify's storefront form
+   as a Shopify customer tagged pre-order, but Shopify's storefront form
    only creates customers: an email that's already one (most of the
    waitlist) gets nothing. So every pre-order is kept here too, the list
    that has everyone, at /admin/preorders (and .csv).
@@ -242,7 +242,68 @@ async function emailCheck(url, cors) {
   return json({ ok }, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
 }
 
-async function preorderEndpoint(request, env, cors) {
+/* ── Pre-orders → Klaviyo (Jan 2027) ─────────────────────────────────────
+   Everyone who pre-orders joins the club (Klaviyo's Email List) and is marked
+   with what they picked. This goes from here, not through Shopify, because
+   Shopify's form does nothing for an email that's already a customer.
+
+   - An event, "Pre-ordered", with the product and size.
+   - A profile property, "Pre-orders": everything this email has picked, e.g.
+     ["womens-dustgrid-cargo-shorts: M / Black"], read back from our own table
+     so a second pair adds to the first. The launch email and the "Pre-orders,
+     not bought yet" segment read it. Shopify's tags hold no sizes.
+   - A subscription to the club list. Klaviyo keys people on their email, so
+     someone Shopify also syncs is the same profile, and the welcome series
+     never runs twice for one person.
+
+   It runs after the answer has gone, so a slow Klaviyo never holds up the
+   form, and the pre-order is stored whatever happens here. The form is public,
+   so Klaviyo only hears about ones sent from the store's own pages, and past
+   PREORDER_HOURLY in an hour we store but stop telling it: a bot can't use the
+   form to send strangers the welcome emails. Anyone skipped is still on
+   /admin/preorders, and the log says so. */
+const PREORDER_HOURLY = 60;
+
+async function preorderToKlaviyo(env, email, order) {
+  const companyId = (env.KLAVIYO_CLUB_COMPANY_ID || "").trim();
+  const listId = (env.KLAVIYO_CLUB_LIST_ID || "").trim();
+  if (!companyId || !listId) return;
+  try {
+    const since = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM preorders WHERE updated_at > ?").bind(since).first();
+    if (recent && recent.n > PREORDER_HOURLY) {
+      console.error(`Pre-order not sent to Klaviyo: ${recent.n} in the last hour`);
+      return;
+    }
+    const mine = await env.DB.prepare("SELECT product, variant FROM preorders WHERE email = ? ORDER BY created_at").bind(email).all();
+    const all = (mine.results || []).map((r) => `${r.product}: ${r.variant}`);
+
+    const res = await fetch(`https://a.klaviyo.com/client/events?company_id=${encodeURIComponent(companyId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", revision: KLAVIYO_REVISION },
+      body: JSON.stringify({
+        data: {
+          type: "event",
+          attributes: {
+            // The same pair sent twice is one event.
+            unique_id: `${email}|${order.product}|${order.variant}`,
+            properties: { Product: order.product, Variant: order.variant },
+            metric: { data: { type: "metric", attributes: { name: "Pre-ordered" } } },
+            profile: { data: { type: "profile", attributes: { email, properties: { "Pre-orders": all } } } },
+          },
+        },
+      }),
+    });
+    if (!res.ok) console.error("Klaviyo refused the pre-order event:", res.status, (await res.text()).slice(0, 300));
+
+    const sub = await postSubscription(companyId, listId, email, true, { custom: "Pre-order form" });
+    if (!sub.ok) console.error("Klaviyo refused the pre-order subscription:", sub.status, sub.detail);
+  } catch (err) {
+    console.error("Pre-order not sent to Klaviyo:", err && err.message);
+  }
+}
+
+async function preorderEndpoint(request, env, ctx, cors) {
   let body = {};
   try {
     body = await request.json();
@@ -280,6 +341,9 @@ async function preorderEndpoint(request, env, cors) {
     .bind(email, product, variant, clip(body.title, 120), JSON.stringify({ options, extra }),
       clip(body.source, 40), clip(body.page, 200), now, now)
     .run();
+  if (fontOriginAllowed(request.headers.get("Origin"), env)) {
+    ctx.waitUntil(preorderToKlaviyo(env, email, { product, variant }));
+  }
   return json({ ok: true }, 200, cors);
 }
 
@@ -397,8 +461,9 @@ async function subscribeEndpoint(request, env, cors) {
 
 // One POST to Klaviyo. Returns { ok, status, detail } rather than throwing, so
 // the caller can decide whether a failure is worth a second shape.
-async function postSubscription(companyId, listId, email, withConsent) {
-  const attributes = { email, properties: { source: "routes_map" } };
+async function postSubscription(companyId, listId, email, withConsent, from) {
+  const attributes = { email };
+  if (!from) attributes.properties = { source: "routes_map" };
   if (withConsent) {
     attributes.subscriptions = { email: { marketing: { consent: "SUBSCRIBED" } } };
   }
@@ -406,7 +471,7 @@ async function postSubscription(companyId, listId, email, withConsent) {
     data: {
       type: "subscription",
       attributes: {
-        custom_source: "Bush Riding Map — GPX download",
+        custom_source: from ? from.custom : "Bush Riding Map — GPX download",
         profile: { data: { type: "profile", attributes } },
       },
       relationships: { list: { data: { type: "list", id: listId } } },
