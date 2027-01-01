@@ -559,10 +559,185 @@
     form.setAttribute('target', sinkName);
     signupSink();
     pendingSignup = form;
-    var err = $('[data-alp-err]', form);
-    if (err) err.hidden = true;
+    mailQuiet(form);
     var btn = $('button[type="submit"]', form);
     if (btn) btn.classList.add('is-busy');
+  }, true);
+
+  /* ── Email check ─────────────────────────────────────────────────────────
+     The browser passes anything shaped like an email, so name@gmail.con got
+     through and never heard from us. Before a form with an email goes:
+     - a mistyped ending or provider (.con, gmial) offers the fix, one tap;
+     - any other domain is looked up by our Worker (GET /email-check, the
+       domain only): one that can't take email is refused.
+     It works through setCustomValidity, so a refused form never fires
+     "submit" and Shopify's captcha script, which re-sends forms itself, never
+     sees it. If the lookup is slow or down the email is let through.
+     A wrong name at a real domain can't be caught here; only a reply can. */
+  var MAIL = 'input[type="email"][name="contact[email]"]';
+  var MAIL_ENDS = /\.(con|cmo|ocm|vom|xom|cim|comm|coom|cpm|conm|comn)$/;
+  var MAIL_NAMES = {
+    gmail: 'gmial gmai gamil gmal gnail gmaill gmil gmsil gmali gmaik gmaul gimail gmeil',
+    hotmail: 'hotmial hotmal hotmil hotnail hotmaill homail hotamil hormail',
+    outlook: 'outlok outloo outlokk outllok outook oulook',
+    icloud: 'iclod icoud icluod iclould icould',
+    yahoo: 'yaho yahooo yhoo yahho',
+    bigpond: 'bigpnd bigpon bigpong'
+  };
+  var MAIL_KNOWN = /^(gmail|googlemail|hotmail|outlook|live|msn|icloud|me|mac|yahoo|bigpond|proton|protonmail)\.com$|^(hotmail|outlook|live|yahoo|optusnet|tpg)\.com\.au$|^(bigpond|iinet|internode\.on)\.net(\.au)?$/;
+  var mailDomains = {};
+
+  function mailSplit(v) { var i = v.lastIndexOf('@'); return [v.slice(0, i), v.slice(i + 1).toLowerCase()]; }
+
+  /* The address they most likely meant, and whether theirs can't be right. */
+  function mailFix(v) {
+    var p = mailSplit(v), d = p[1].replace(/\.$/, '').replace(MAIL_ENDS, '.com').replace(/\.com?\.?(u|auu|aus|ay)$|\.co\.au$|\.comau$/, '.com.au');
+    var sure = d !== p[1];
+    var dot = d.indexOf('.'), name = d.slice(0, dot), rest = d.slice(dot);
+    if (/^\.(com|com\.au|net\.au)$/.test(rest)) {
+      Object.keys(MAIL_NAMES).forEach(function (k) { if (MAIL_NAMES[k].split(' ').indexOf(name) > -1) name = k; });
+    }
+    if (name === 'gmail' || name === 'icloud') rest = '.com';
+    d = name + rest;
+    return d === p[1] ? null : { to: p[0] + '@' + d, sure: sure };
+  }
+
+  function mailLookup(domain) {
+    if (mailDomains[domain]) return mailDomains[domain];
+    var api = (cfg('api') || 'https://map-api.bushriding.cc').replace(/\/$/, '');
+    var late = new Promise(function (done) { setTimeout(function () { done(true); }, 2500); });
+    var ask = fetch(api + '/email-check?domain=' + encodeURIComponent(domain))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return !(d && d.ok === false); })
+      .catch(function () { return true; });
+    mailDomains[domain] = Promise.race([ask, late]);
+    return mailDomains[domain];
+  }
+
+  function mailSay(input, parts) {
+    var err = input.form && $('[data-alp-err]', input.form);
+    if (!err) return;
+    if (err._alpText == null) err._alpText = err.textContent;
+    err.textContent = '';
+    parts.forEach(function (p) { err.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); });
+    err.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+  }
+  function mailQuiet(form) {
+    var err = form && $('[data-alp-err]', form), input = form && $(MAIL, form);
+    if (input) input.removeAttribute('aria-invalid');
+    if (!err) return;
+    if (err._alpText != null) err.textContent = err._alpText;
+    if (form.hasAttribute('data-alp-signup')) err.hidden = true;
+  }
+  function mailShow(input) {
+    var s = input._alpMail;
+    if (!s || s.is !== 'bad') return;
+    if (!s.fix) { mailSay(input, [s.say]); return; }
+    var use = document.createElement('button');
+    use.type = 'button';
+    use.className = 'alp-signup__fix';
+    use.textContent = s.fix;
+    use.addEventListener('click', function () {
+      input.value = s.fix;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    mailSay(input, s.sure ? ['That one won\u2019t reach you. Did you mean ', use, '?']
+      : ['Did you mean ', use, '? If yours is right, press the button again.']);
+  }
+
+  function mailSet(input, state) {
+    input._alpMail = state;
+    input.setCustomValidity(state.is === 'bad' ? state.say : state.is === 'wait' ? 'Checking that email.' : '');
+  }
+
+  /* A guess at a typo isn't proof: a second press sends it as typed. */
+  function mailOnce(input) {
+    var s = input._alpMail;
+    if (s.fix && !s.sure) mailSet(input, { v: s.v, is: 'ok' });
+  }
+
+  function mailCheck(input, now) {
+    var v = input.value.trim(), was = input._alpMail;
+    clearTimeout(input._alpMailT);
+    if (was && was.v === v && was.is !== 'wait') return;
+    input.setCustomValidity('');
+    /* Empty or not an email at all: the browser says so itself. */
+    if (!v || input.validity.typeMismatch || !window.fetch || !window.Promise) { mailSet(input, { v: v, is: 'ok' }); return; }
+    var fix = mailFix(v), domain = mailSplit(v)[1];
+    if (fix) {
+      mailSet(input, { v: v, is: 'bad', fix: fix.to, sure: fix.sure, say: 'Did you mean ' + fix.to + '?' });
+      return;
+    }
+    if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(domain)) {
+      mailSet(input, { v: v, is: 'bad', say: 'That email doesn\u2019t look finished. Mind checking it?' });
+      return;
+    }
+    if (MAIL_KNOWN.test(domain)) { mailSet(input, { v: v, is: 'ok' }); return; }
+    /* Only the signups can wait for the answer and carry on by themselves. */
+    var waits = input.form && input.form.hasAttribute('data-alp-signup');
+    mailSet(input, { v: v, is: waits ? 'wait' : 'ok' });
+    var go = function () {
+      mailLookup(domain).then(function (ok) {
+        if (input.value.trim() !== v) return;
+        mailSet(input, ok ? { v: v, is: 'ok' } : { v: v, is: 'bad', say: 'We can\u2019t find an email service at ' + domain + '. Mind checking it?' });
+        var form = input.form;
+        if (!form || !form._alpWant) { if (!ok && document.activeElement !== input) mailShow(input); return; }
+        form._alpWant = false;
+        var btn = $('button[type="submit"]', form);
+        if (btn) btn.classList.remove('is-busy');
+        if (!ok) { mailShow(input); return; }
+        if (form.requestSubmit) form.requestSubmit(btn || undefined); else if (btn) btn.click();
+      });
+    };
+    if (now) go(); else input._alpMailT = setTimeout(go, 400);
+  }
+
+  document.addEventListener('input', function (e) {
+    if (!e.target.matches || !e.target.matches(MAIL)) return;
+    if (e.target.form) e.target.form._alpWant = false;
+    if (e.target.getAttribute('aria-invalid')) mailQuiet(e.target.form);
+    mailCheck(e.target, false);
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches || !e.target.matches(MAIL)) return;
+    mailCheck(e.target, true);
+    mailShow(e.target);
+  });
+  /* A press of the button (Enter counts as one) comes before the browser
+     validates, so an autofilled email that fired no events is checked too. */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('button[type="submit"]');
+    var input = btn && btn.form && $(MAIL, btn.form);
+    if (!input) return;
+    mailCheck(input, true);
+    /* The contact form turns the browser's validation off to word its own
+       messages, so a bad email is stopped here, before "submit". */
+    if (btn.form.noValidate && input._alpMail.is === 'bad') {
+      e.preventDefault();
+      mailShow(input);
+      mailOnce(input);
+      input.focus();
+    }
+  }, true);
+  document.addEventListener('invalid', function (e) {
+    var input = e.target, s = input._alpMail;
+    if (!s || !input.validity.customError || !input.matches(MAIL)) return;
+    e.preventDefault();
+    var form = input.form;
+    var others = [].some.call(form.elements, function (f) { return f !== input && f.willValidate && !f.validity.valid; });
+    if (s.is === 'wait') {
+      if (others) return;
+      form._alpWant = true;
+      var btn = $('button[type="submit"]', form);
+      if (btn) btn.classList.add('is-busy');
+      mailCheck(input, true);
+      return;
+    }
+    mailShow(input);
+    if (!others) input.focus();
+    mailOnce(input);
   }, true);
 
   /* ── Product page buy block ──────────────────────────────────────────────

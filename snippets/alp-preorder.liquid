@@ -46,11 +46,14 @@
   assign pre_line = settings.alp_preorder_line
   assign pre_submit = settings.alp_preorder_submit | default: "Join the pre-order list"
   if product.tags contains "coming-soon"
-    assign pre_thanks = settings.alp_soon_thanks | default: "You're on the list. We'll email you when your size is ready."
-    assign pre_line = settings.alp_soon_line | default: "No payment now. Pick your size and we'll email you when they're ready."
+    assign pre_thanks = settings.alp_soon_thanks | default: "Thank you. We are busy bringing these shorts to life. We endeavour to have you riding in your DustGrid Cargo Shorts in 2027. We will be in touch as soon as they are ready to ship."
+    assign pre_line = settings.alp_soon_line | default: "No payment now. Pick your size and we'll email you when they're ready, with the odd route or story before then. Unsubscribe any time."
     assign pre_submit = settings.alp_soon_button | default: "Notify me"
   endif
 -%}
+{%- comment -%} The thanks: its first sentence is the heading, the rest sits under it. {%- endcomment -%}
+{%- assign pre_ok_head = pre_thanks | split: '. ' | first -%}
+{%- assign pre_ok_rest = pre_thanks | remove_first: pre_ok_head | remove_first: '. ' -%}
 {%- capture size_url -%}{%- render 'alp-link', to: 'size_guide' -%}{%- endcapture -%}
 {%- assign size_url = size_url | strip -%}
 {%- comment -%} A complete size guide on the product page wins (#size-guide opens it there). {%- endcomment -%}
@@ -65,9 +68,9 @@
   {%- form 'customer', id: form_id, class: 'alp-pre__form', data-alp-signup: '', data-alp-pre: '', data-alp-pre-base: pre_base, data-alp-pre-key: product.handle, data-alp-pre-fixed: pre_fixed, data-alp-pre-title: product.title, data-alp-pre-source: source -%}
     <input type="hidden" name="contact[tags]" value="{{ pre_base | escape }}">
     {%- if form.posted_successfully? -%}
-      <p class="alp-pre__ok" role="status" data-alp-ok>{{ pre_thanks | escape }}</p>
+      <p class="alp-pre__ok" role="status" data-alp-ok><b>{{ pre_ok_head | escape }}{% if pre_ok_rest != blank %}.{% endif %}</b>{% if pre_ok_rest != blank %}<span>{{ pre_ok_rest | escape }}</span>{% endif %}</p>
     {%- else -%}
-      <p class="alp-pre__ok" role="status" data-alp-ok hidden>{{ pre_thanks | escape }}</p>
+      <p class="alp-pre__ok" role="status" data-alp-ok hidden><b>{{ pre_ok_head | escape }}{% if pre_ok_rest != blank %}.{% endif %}</b>{% if pre_ok_rest != blank %}<span>{{ pre_ok_rest | escape }}</span>{% endif %}</p>
       {%- if pre_line != blank -%}<p class="alp-pre__line">{{ pre_line | escape }}</p>{%- endif -%}
       {%- for option in product.options_with_values -%}
         {%- if option.values.size > 1 -%}

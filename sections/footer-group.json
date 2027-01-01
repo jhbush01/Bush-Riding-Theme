@@ -14,8 +14,8 @@
     "footer": {
       "type": "alpine-footer",
       "settings": {
-        "news_heading": "Newsletter",
-        "news_copy": "We send the occasional route, nothing else.",
+        "news_heading": "Join the Bush Riding Club",
+        "news_copy": "First access to gear, events and riding routes",
         "signoff": "Designed in Australia"
       },
       "blocks": {
