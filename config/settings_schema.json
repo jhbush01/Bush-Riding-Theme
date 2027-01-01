@@ -248,13 +248,13 @@
         "type": "text",
         "id": "alp_soon_line",
         "label": "Coming soon: line above the form",
-        "default": "No payment now. Pick your size and we'll email you when they're ready."
+        "default": "No payment now. Pick your size and we'll email you when they're ready, with the odd route or story before then. Unsubscribe any time."
       },
       {
         "type": "text",
         "id": "alp_soon_thanks",
         "label": "Coming soon: thank-you line",
-        "default": "You're on the list. We'll email you when your size is ready."
+        "default": "Thank you. We are busy bringing these shorts to life. We endeavour to have you riding in your DustGrid Cargo Shorts in 2027. We will be in touch as soon as they are ready to ship."
       },
       {
         "type": "text",

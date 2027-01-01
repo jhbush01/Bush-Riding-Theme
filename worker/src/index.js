@@ -5,6 +5,7 @@
 //   GET  /file/<key>    public: serve a stored GPX/photo from R2
 //   GET  /font/<name>   licensed web fonts, served only to the store's own pages
 //   GET  /events        public: Community Bush Ride events as GeoJSON
+//   GET  /email-check   public: can this domain take email? (the store's forms)
 //   POST /preorder      public: record a pre-order (email, product, size) from the store
 //   GET  /admin         private: Basic-auth admin page (routes + events)
 //   GET  /admin/preorders      private: pre-orders, counted per size, and the list
@@ -68,6 +69,7 @@ export default {
       if (url.pathname === "/preorder" && request.method === "POST") return preorderEndpoint(request, env, cors);
       if (url.pathname === "/admin/preorders" && request.method === "GET") return preordersPage(request, env);
       if (url.pathname === "/admin/preorders.csv" && request.method === "GET") return preordersCsv(request, env);
+      if (url.pathname === "/email-check" && request.method === "GET") return emailCheck(url, cors);
       if (url.pathname === "/geo" && request.method === "GET") return geo(request, cors);
       if (url.pathname === "/weather" && request.method === "GET") return weather(url, ctx, cors);
       if (url.pathname === "/routes" && request.method === "GET") return routes(env, cors);
@@ -195,6 +197,51 @@ function clip(v, n) {
   return (v == null ? "" : String(v)).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 }
 
+/* ── Can this domain take email? (Jan 2027) ──────────────────────────────
+   name@gmail.con is shaped like an email, so every form let it in. This asks
+   public DNS whether the domain has a mail server (MX), or failing that an
+   address, which mail falls back to. Only a definite "no" refuses: if DNS is
+   slow or errors, the email is allowed. Only the domain is sent, never the
+   address. GET /email-check?domain= is the same question for the store's
+   forms, which post straight to Shopify (theme: alpine.js, Email check). */
+async function dnsAnswers(name, type) {
+  const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, {
+    headers: { Accept: "application/dns-json" },
+    signal: AbortSignal.timeout(1500),
+    cf: { cacheTtl: 3600, cacheEverything: true },
+  });
+  if (!r.ok) throw new Error(`DNS ${r.status}`);
+  const d = await r.json();
+  if (d.Status === 3) return null; // no such domain
+  if (d.Status !== 0) throw new Error(`DNS status ${d.Status}`);
+  return d.Answer || [];
+}
+
+async function takesEmail(domain) {
+  const name = String(domain || "").toLowerCase().replace(/\.$/, "");
+  if (name.length > 253 || !/^([a-z0-9-]{1,63}\.)+[a-z][a-z0-9-]{1,62}$/.test(name)) return false;
+  try {
+    const mx = await dnsAnswers(name, "MX");
+    if (mx === null) return false;
+    const servers = mx.filter((a) => a.type === 15);
+    // "0 ." is how a domain says it takes no email at all.
+    if (servers.length) return servers.some((a) => !/^\d+\s+\.$/.test(String(a.data).trim()));
+    for (const [type, code] of [["A", 1], ["AAAA", 28]]) {
+      const found = await dnsAnswers(name, type);
+      if (found && found.some((a) => a.type === code)) return true;
+    }
+    return false;
+  } catch (err) {
+    console.warn("Email check skipped:", err && err.message);
+    return true;
+  }
+}
+
+async function emailCheck(url, cors) {
+  const ok = await takesEmail(url.searchParams.get("domain"));
+  return json({ ok }, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
+}
+
 async function preorderEndpoint(request, env, cors) {
   let body = {};
   try {
@@ -203,7 +250,7 @@ async function preorderEndpoint(request, env, cors) {
     /* not JSON: fails the checks below */
   }
   const email = clip(body.email, 200).toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !(await takesEmail(email.split("@").pop()))) {
     return json({ error: "That email doesn't look right." }, 400, cors);
   }
   const product = clip(body.product, 100).toLowerCase();
@@ -323,7 +370,7 @@ async function subscribeEndpoint(request, env, cors) {
   } catch (_) {
     /* not JSON — treated as a missing email below */
   }
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !(await takesEmail(email.split("@").pop()))) {
     return json({ error: "That email doesn't look right." }, 400, cors);
   }
 

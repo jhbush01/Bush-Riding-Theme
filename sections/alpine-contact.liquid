@@ -73,7 +73,7 @@
           {{ s.say_message | escape }}
           <span class="alp-contact__end"><textarea class="alp-contact__plain" name="contact[body]" rows="3" required aria-label="Your message" aria-describedby="AlpContactErr" placeholder="{{ s.blank_message | escape }}">{{ form.body | escape }}</textarea><span class="alp-contact__msg" hidden></span><span class="alp-contact__dot">.</span></span>
         </div>
-        <p class="alp-contact__err" id="AlpContactErr" role="alert">
+        <p class="alp-contact__err" id="AlpContactErr" role="alert" data-alp-err>
           {%- if form.errors -%}That didn't send. Check your email address and message, then try again.{%- endif -%}
         </p>
         <button class="alp-btn alp-contact__send" type="submit">{{ s.send_label | escape }}</button>

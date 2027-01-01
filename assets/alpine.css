@@ -201,6 +201,8 @@ html.alp-pointer :focus-visible + * { outline: none !important; }
 .alp-signup__btn:hover { color: color-mix(in srgb, #fff 72%, transparent); }
 .alp-signup__ok, .alp-signup__err { flex-basis: 100%; font-size: 14px; }
 .alp-signup__err { margin-top: 8px !important; }
+/* The corrected email, offered inside that line (alpine.js, Email check). */
+.alp-signup__fix { padding: 0; background: none; border: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; text-align: left; cursor: pointer; }
 .alp-signup--sm .alp-signup__input { padding: 12px; font-size: 13px; }
 .alp-signup--sm .alp-signup__btn { padding: 12px 14px; font-size: 13px; }
 .alp-signup--olive .alp-signup__input { background: transparent; border-color: var(--alp-bg); color: var(--alp-bg); padding: 11px; }
@@ -1400,6 +1402,8 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-pre__row .alp-signup__input { width: 100%; }
 .alp-pre__go { width: 100%; }
 .alp-pre__ok { margin: 0; font: 600 16px/1.4 var(--alp-font-display); }
+.alp-pre__ok b { display: block; font-weight: inherit; }
+.alp-pre__ok span { display: block; margin-top: 6px; font: 400 14px/1.5 var(--alp-font-ui); }
 /* Signed up: only the thank-you line stays. */
 .alp-pre__form:has(> [data-alp-ok]:not([hidden])) > :not([data-alp-ok]) { display: none; }
 .alp-pcard__pre, .alp-card__pre { text-decoration: underline; text-underline-offset: 3px; }
