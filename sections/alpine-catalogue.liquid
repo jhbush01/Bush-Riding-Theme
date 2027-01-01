@@ -350,8 +350,9 @@
         </h2>
         {%- for product in in_type -%}
           {%- assign i = i | plus: 1 -%}
+          {%- assign first_card = false -%}{%- if i == 1 -%}{%- assign first_card = true -%}{%- endif -%}
           {%- if i <= 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
-          {%- render 'alp-pcards', product: product, loading: ld, sizes: card_sizes -%}
+          {%- render 'alp-pcards', product: product, loading: ld, first: first_card, sizes: card_sizes -%}
         {%- endfor -%}
       {%- endfor -%}
       {%- capture untyped -%}
@@ -372,7 +373,7 @@
       {%- assign story_done = false -%}
       {%- for product in collection.products -%}
         {%- if cards_so_far < 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
-        {%- render 'alp-pcards', product: product, loading: ld, sizes: card_sizes, video: forloop.first -%}
+        {%- render 'alp-pcards', product: product, loading: ld, first: forloop.first, sizes: card_sizes, video: forloop.first -%}
         {%- liquid
           assign pc = 1
           for o in product.options_with_values

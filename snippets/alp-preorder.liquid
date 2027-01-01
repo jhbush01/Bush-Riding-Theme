@@ -93,7 +93,7 @@
       </div>
       <p class="alp-signup__err" role="alert" data-alp-err{% unless form.errors %} hidden{% endunless %}>That didn't go through. Mind checking your email and trying again?</p>
       {%- comment -%} Shopify's spam-protection notice, hidden: with it in the form Shopify doesn't pin its hCaptcha logo over the page. The visible line is at the foot of the footer. {%- endcomment -%}
-      <div class="alp-vh" aria-hidden="true">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
+      <div class="alp-vh" inert>{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>
     {%- endif -%}
   {%- endform -%}
 </div>

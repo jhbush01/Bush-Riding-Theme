@@ -20,7 +20,7 @@
 {%- if show -%}
   <article class="alp alp-article alp-page">
     <header class="alp-pagehead">
-      <h1 class="alp-pagehead__title">{{ page.title | escape }}</h1>
+      <h1 class="alp-pagehead__title">{{ page.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</h1>
     </header>
     <div class="alp-article__body">{{ page.content }}</div>
   </article>

@@ -21,7 +21,7 @@
 -%}
 {%- if show -%}
 <section class="alp alp-about">
-  <h1 class="alp-about__title">{{ section.settings.title | default: page.title | escape }}</h1>
+  <h1 class="alp-about__title">{{ section.settings.title | default: page.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</h1>
   {%- for block in section.blocks -%}
     {%- assign b = block.settings -%}
     {%- comment -%}
@@ -38,7 +38,7 @@
         {%- endif -%}
       </div>
       <div class="alp-about__text">
-        {%- if b.heading != blank -%}<h2 class="alp-about__head">{{ b.heading | escape }}</h2>{%- endif -%}
+        {%- if b.heading != blank -%}<h2 class="alp-about__head">{{ b.heading | escape | replace: '™', '<span class="alp-tm">™</span>' }}</h2>{%- endif -%}
         {%- comment -%} A poem keeps its lines, the gaps between verses and any indents exactly as typed. {%- endcomment -%}
         {%- if b.poem != blank -%}
           {%- comment -%} Indented lines? Then the lines sit left inside the centred poem, so indents read as indents; otherwise each line is centred. {%- endcomment -%}

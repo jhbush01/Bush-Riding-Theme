@@ -14,7 +14,7 @@
     </a>
     <div class="alp-recap__text">
       <span class="alp-recap__date">{{ a.published_at | date: '%B %Y' }}</span>
-      <h3 class="alp-recap__title"><a href="{{ a.url }}">{{ a.title | escape }}</a></h3>
+      <h3 class="alp-recap__title"><a href="{{ a.url }}">{{ a.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</a></h3>
       {%- if a.excerpt != blank -%}
         <p class="alp-recap__body">{{ a.excerpt | strip_html | truncatewords: 40 }}</p>
       {%- else -%}

@@ -74,7 +74,7 @@
       </a>
       <div class="alp-feat__text">
         {%- if p.type != blank -%}<p class="alp-feat__over">{{ p.type | escape }}</p>{%- endif -%}
-        <h2 class="alp-feat__name"><a href="{{ p.url }}">{{ p.title | escape }}</a></h2>
+        <h2 class="alp-feat__name"><a href="{{ p.url }}">{{ p.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</a></h2>
         {%- capture feat_pre -%}{%- render 'alp-presale', product: p -%}{%- endcapture -%}
         <p class="alp-feat__price">{% if p.available %}{{ p.price | money_without_trailing_zeros }}{% if feat_pre == '1' %} · {{ settings.alp_presale_label | default: 'Pre-order' | escape }}{% endif %}{% else %}{% render 'alp-stock-words', product: p, part: 'status' %}{% endif %}</p>
         {%- if feat_pre == '1' and settings.alp_presale_ship != blank -%}<p class="alp-feat__ship">{{ settings.alp_presale_ship | escape }}</p>{%- endif -%}

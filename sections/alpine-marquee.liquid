@@ -1,7 +1,7 @@
 {%- comment -%}
   Scrolling banner above the header (Dec 2026): a thin mist strip with a
   few short messages running right to left, spaced apart with no marks
-  between and no ™ (the rest of the site adds one to Bush Riding). The
+  between. The
   whole strip is one link, by default to the waitlist signup on the home
   page's photo (#waitlist; alpine.js puts the cursor in it). It pauses under the mouse or keyboard
   focus, and stands still for people who've asked for less motion.
@@ -36,7 +36,7 @@
 -%}
 {%- if show and msg_count > 0 -%}
 <div class="alp">
-  <a class="alp-mq alp-mq--{{ section.settings.tone }}" href="{{ href }}" data-alp-no-tm style="--alp-mq-dur: {{ section.settings.speed }}s">
+  <a class="alp-mq alp-mq--{{ section.settings.tone }}" href="{{ href }}" style="--alp-mq-dur: {{ section.settings.speed }}s">
     <span class="alp-vh">{{ said | escape }}</span>
     <span class="alp-mq__track" aria-hidden="true">
       {%- comment -%} Two identical runs, each wider than any screen: sliding by one run's width loops without a seam. {%- endcomment -%}

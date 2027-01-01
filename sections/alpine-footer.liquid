@@ -52,7 +52,7 @@
               {%- when 'brand' -%}
                 {%- if about_url != blank -%}<li><a href="{{ about_url }}">About</a></li>{%- endif -%}
                 <li><a href="{{ rides_url }}">Rides</a></li>
-                <li><a href="{{ map_url }}">Bush Map™</a></li>
+                <li><a href="{{ map_url }}">Bush Map<span class="alp-tm">™</span></a></li>
               {%- when 'contact' -%}
                 {%- if pages['contact'] != blank -%}<li><a href="{{ pages['contact'].url }}">Customer service</a></li>
                 {%- elsif settings.alp_contact_email != blank or shop.email != blank -%}<li><a href="mailto:{{ settings.alp_contact_email | default: shop.email | strip }}">Customer service</a></li>{%- endif -%}
@@ -79,7 +79,7 @@
   </div>
 
   <div class="alp-ft__base">
-    <span>© Bush Riding™ {{ 'now' | date: '%Y' }}<span class="alp-d"> · {{ section.settings.signoff | escape }}</span></span>
+    <span>© Bush Riding<span class="alp-tm">™</span> {{ 'now' | date: '%Y' }}<span class="alp-d"> · {{ section.settings.signoff | escape }}</span></span>
     <span class="alp-m">{%- render 'alp-currency', id: 'FooterCurrencyPhone' -%}</span>
     {%- comment -%} The site's one visible hCaptcha notice; each signup form carries a hidden copy so Shopify doesn't show its floating logo. {%- endcomment -%}
     <div class="alp-ft__fine">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</div>

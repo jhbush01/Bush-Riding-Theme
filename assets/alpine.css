@@ -37,7 +37,7 @@
 
   /* Aktiv Grotesk Semibold (licensed — see snippets/alp-brand-fonts); Archivo stands in until it's supplied. */
   --alp-font-display: 'Aktiv Grotesk', 'aktiv-grotesk', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --alp-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --alp-font-ui: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --alp-font-code: 'DX Burst Smooth', var(--alp-font-display);
 
   --alp-hd: 84px;
@@ -530,7 +530,7 @@ details[open] > summary .alp-menu__pm::after { content: '−'; }
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
   background: var(--alp-flare); color: var(--alp-ink);
-  font: 600 12px/1 var(--alp-font-ui); letter-spacing: 0; font-variant-numeric: tabular-nums;
+  font: 600 12px/1 var(--alp-font-display); letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .alp-menu__count[hidden], .alp-fab__badge[hidden] { display: none; }
 .alp-fab__badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; box-shadow: 0 0 0 2px var(--alp-bg); }
@@ -928,9 +928,10 @@ body.alp-hd-over .alp-hd-under :is(.alp-hero__feat, .alp-hero__wl) { top: calc(5
   .alp-signup--hero .alp-signup__input { flex: none; width: 100%; }
   .alp-signup--hero .alp-signup__btn { width: 100%; }
 }
-/* ™ set small and raised (alpine.js wraps every ™ in .alp-tm); the font's own
-   ™ is cap-height and heavy beside Aktiv Grotesk headings. */
-.alp-tmw { display: inline; }
+/* ™ is typed in the text (product titles, the hero's title setting); where a
+   name is set large, the section wraps it in .alp-tm so it prints small and
+   raised: the font's own ™ is cap-height and heavy beside Aktiv Grotesk. It's
+   done in Liquid, never by script, so nothing moves after the first paint. */
 /* Inline, so a wrapping line can't break between a name and its ™ (browsers
    break before an inline-block); inside links it stays an inline-block,
    which keeps the link's underline off it. */
@@ -1033,7 +1034,7 @@ a .alp-tm { display: inline-block; }
 .alp-plp__tileimg .alp-fill { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); mix-blend-mode: multiply; }
 .alp-plp__tile.is-on .alp-plp__tileimg { border-color: var(--alp-ink); }
 .alp-plp__tilename { display: block; padding: 8px 4px 0; font: 13px/1.3 var(--alp-font-ui); }
-.alp-plp__tile.is-on .alp-plp__tilename { color: var(--alp-ink); font-weight: 600; }
+.alp-plp__tile.is-on .alp-plp__tilename { color: var(--alp-ink); font-family: var(--alp-font-display); font-weight: 600; }
 .alp a.alp-plp__tile:hover { color: var(--alp-ink); }
 .alp-plp__soon { position: absolute; left: 9px; bottom: 9px; padding: 3px 6px; background: var(--alp-flare); color: var(--alp-ink); font: 600 10px/1.2 var(--alp-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
 
@@ -1337,7 +1338,7 @@ body.alp-hd-away .alp-cat__head { top: 0; }
 .alp-buy__ship { margin: 0; font: 600 14px/1.3 var(--alp-font-display); text-transform: uppercase; color: var(--alp-olive); }
 .alp-buy__ship[hidden], .alp-buy.is-docked .alp-buy__ship { display: none; }
 .alp-feat__ship { margin: -4px 0 0; font: 14px/1.4 var(--alp-font-ui); }
-.alp-line__prop { color: var(--alp-ink); font-weight: 600; }
+.alp-line__prop { color: var(--alp-ink); font-family: var(--alp-font-display); font-weight: 600; }
 /* Pre-order (sold out): opens a size-and-email signup under the buy block. */
 .alp-pre { display: none; width: 100%; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--alp-line); text-align: left; }
 .alp-feat__text .alp-pre { max-width: 420px; }
