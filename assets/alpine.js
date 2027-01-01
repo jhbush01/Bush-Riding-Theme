@@ -1860,82 +1860,6 @@
   })();
 
   /* ── Boot ── */
-  /* ── Trademarks ──────────────────────────────────────────────────────────
-     Every ™ is set small and raised (.alp-tm). Bush Riding, Bush Map and
-     DustGrid get one added only where they're a heading or a product's name
-     (TM_PLACES): the prominent uses. Everywhere else (nav, buttons, labels,
-     pills, body copy) only a ™ that's actually typed shows; adding one to
-     every mention read as ridiculous (Dec 2026). A name already followed by
-     ™ or ® is left alone, so nothing doubles. Lower-case "bush riding" is
-     the activity, not the brand, so it's left as written. Text only: not
-     attributes, form fields, scripts, or the theme editor's own UI. */
-  var TM_PLACES = 'h1, h2, h3, .alp-hero__name, .alp-feat__name, .alp-pcard__name, .alp-card__name, .alp-pdp__title';
-  var TM_NAME = 'Bush Riding|BUSH RIDING|Bush Map|BUSH MAP|DustGrid|DUSTGRID';
-  /* A brand name (maybe with its ™/® already), or a ™ on its own. */
-  var TM_ANY = new RegExp('\\b(' + TM_NAME + ')(?![A-Za-z])([\u2122\u00AE]?)|\u2122', 'g');
-  var TM_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, NOSCRIPT: 1, TITLE: 1, CODE: 1, PRE: 1 };
-  function tmSpan() { var t = document.createElement('span'); t.className = 'alp-tm'; t.textContent = '\u2122'; return t; }
-  /* Rewrites one text node into text + small ™ spans. Returns false when the
-     node needs nothing (so it's left untouched — this is what keeps it from
-     looping: a name already followed by its .alp-tm span is skipped). */
-  function tmNode(n) {
-    var text = n.nodeValue, out = [], last = 0, changed = false, m;
-    var host = n.parentNode;
-    var place = !!(host && host.closest && host.closest(TM_PLACES));
-    TM_ANY.lastIndex = 0;
-    while ((m = TM_ANY.exec(text))) {
-      var end = TM_ANY.lastIndex;
-      if (m[1]) {
-        if (m[2] === '\u00AE') continue;
-        if (!m[2] && !place) continue; /* no ™ added outside headings and names */
-        var atEnd = end === text.length && !m[2];
-        var next = n.nextSibling;
-        if (!m[2] && atEnd && next && next.nodeType === 1 && next.classList && next.classList.contains('alp-tm')) continue;
-        out.push(text.slice(last, m.index + m[1].length), tmSpan());
-      } else {
-        out.push(text.slice(last, m.index), tmSpan());
-      }
-      last = end; changed = true;
-    }
-    if (!changed) return false;
-    out.push(text.slice(last));
-    /* One wrapper for the lot, so a flex row (the phone menu) can't push the
-       name and its ™ apart as separate items. */
-    var wrap = document.createElement('span');
-    wrap.className = 'alp-tmw';
-    out.forEach(function (x) { if (typeof x === 'string') { if (x) wrap.appendChild(document.createTextNode(x)); } else wrap.appendChild(x); });
-    n.parentNode.replaceChild(wrap, n);
-    return true;
-  }
-  function trademark(root) {
-    if (!root || !document.createTreeWalker) return;
-    if (root.nodeType === 1 && root.classList && root.classList.contains('alp-tm')) return;
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) {
-        var p = n.parentNode;
-        if (!p || TM_SKIP[p.nodeName] || (p.closest && p.closest('[contenteditable], [data-alp-no-tm], .alp-tm'))) return NodeFilter.FILTER_REJECT;
-        TM_ANY.lastIndex = 0;
-        return TM_ANY.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-      }
-    });
-    var hits = [];
-    while (walker.nextNode()) hits.push(walker.currentNode);
-    hits.forEach(tmNode);
-  }
-  /* Menus, search results and the cart fill in after load; catch those too.
-     Our own rewrites add nodes too; they come back here once and are left
-     alone (see tmNode), so it settles after one pass. */
-  if (window.MutationObserver) {
-    new MutationObserver(function (list) {
-      list.forEach(function (m) {
-        m.addedNodes.forEach(function (n) {
-          if (n.nodeType === 1) trademark(n);
-          else if (n.nodeType === 3 && n.parentNode) trademark(n.parentNode);
-        });
-      });
-    }).observe(document.body, { childList: true, subtree: true });
-  }
-
   /* Bottom sheets that close on a downward swipe (the phone menu). Only from
      the top of the sheet's scroll, so scrolling its list still works. */
   (function () {
@@ -2011,7 +1935,7 @@
 
   function init() {
     /* One failing block mustn't stop the rest of the page's script. */
-    [function () { trademark(document.body); }, initArticleVideos, initSignups, initScrollers, initRecs, tickClock, initGeo, initWeather, initVideos, initPdp, initRideTiles,
+    [initArticleVideos, initSignups, initScrollers, initRecs, tickClock, initGeo, initWeather, initVideos, initPdp, initRideTiles,
      openFilterGroups, initCardVideos, initRides, initRoutesPage, initSearch].forEach(function (fn) {
       try { fn(); } catch (err) { if (window.console) console.error('[alp] ' + (fn.name || 'init') + ' failed:', err); }
     });

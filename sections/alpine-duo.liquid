@@ -50,7 +50,7 @@
           {%- if block.settings.title != blank -%}
             <span class="alp-duo__title alp-d">{{ block.settings.title | escape }}</span>
           {%- endif -%}
-          <span class="alp-chip alp-chip--strong">{{ block.settings.chip | escape }}</span>
+          <span class="alp-chip alp-chip--strong"><span>{{ block.settings.chip | escape | replace: '™', '<span class="alp-tm">™</span>' }}</span></span>
         </a>
       </span>
     </div>
@@ -69,7 +69,7 @@
         <span class="alp-mcard__body">
           <a class="alp-mcard__go" href="{{ url }}">
             {%- if block.settings.title != blank -%}<span class="alp-mcard__title">{{ block.settings.title | escape }}</span>{%- endif -%}
-            <span class="alp-mcard__btn">{{ block.settings.chip | escape }}</span>
+            <span class="alp-mcard__btn"><span>{{ block.settings.chip | escape | replace: '™', '<span class="alp-tm">™</span>' }}</span></span>
           </a>
         </span>
       </div>

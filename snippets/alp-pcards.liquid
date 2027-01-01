@@ -5,6 +5,7 @@
 
   product – required
   loading – 'eager' for cards above the fold
+  first   – true for the page's first card: its photo downloads first
   sizes   – image sizes
   video   – true to play the product's video on its first card
   browse  – true to let people click / swipe between each card's photos
@@ -27,8 +28,10 @@
   {%- for v in colour_opt.values -%}
     {%- assign vid = false -%}
     {%- if video and forloop.first -%}{%- assign vid = true -%}{%- endif -%}
-    {%- render 'alp-pcard', product: product, colour: v, opt_pos: colour_opt.position, all_colours: all_colours, loading: loading, sizes: sizes, video: vid, browse: browse -%}
+    {%- assign first_up = false -%}
+    {%- if first and forloop.first -%}{%- assign first_up = true -%}{%- endif -%}
+    {%- render 'alp-pcard', product: product, first: first_up, colour: v, opt_pos: colour_opt.position, all_colours: all_colours, loading: loading, sizes: sizes, video: vid, browse: browse -%}
   {%- endfor -%}
 {%- else -%}
-  {%- render 'alp-pcard', product: product, loading: loading, sizes: sizes, video: video, browse: browse -%}
+  {%- render 'alp-pcard', product: product, first: first, loading: loading, sizes: sizes, video: video, browse: browse -%}
 {%- endif -%}

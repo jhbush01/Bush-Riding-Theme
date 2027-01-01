@@ -17,7 +17,7 @@
   --alp-line: rgba(76, 75, 59, 0.24);
 
   --alp-font-display: 'Aktiv Grotesk', 'aktiv-grotesk', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --alp-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --alp-font-ui: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
 
 }
 

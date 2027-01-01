@@ -165,7 +165,7 @@
 
     {%- comment -%} ── The buy column (right, sticky) ── {%- endcomment -%}
     <div class="alp-pdp__info">
-      <h1 class="alp-pdp__title">{{ product.title | escape }}</h1>
+      <h1 class="alp-pdp__title">{{ product.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</h1>
       <p class="alp-pdp__price"><span data-alp-price>{{ current.price | money_without_trailing_zeros }}</span> {{ cart.currency.iso_code }}</p>
 
       {%- assign pills = mf.spec_pills.value -%}

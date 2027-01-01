@@ -5,7 +5,7 @@
 <article class="alp alp-article">
   <header class="alp-pagehead">
     <p class="alp-recap__date">{{ article.published_at | date: '%B %Y' }}</p>
-    <h1 class="alp-pagehead__title">{{ article.title | escape }}</h1>
+    <h1 class="alp-pagehead__title">{{ article.title | escape | replace: '™', '<span class="alp-tm">™</span>' }}</h1>
   </header>
   {%- if article.image != blank -%}
     <div class="alp-article__photo">
